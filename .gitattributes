@@ -1,0 +1,5 @@
+# The profile bundle is a gzip file: store as binary, never diff or merge it.
+artifacts/*.gz binary
+# Generated lock files: collapse them in GitHub diffs.
+uv.lock linguist-generated=true
+dashboard/package-lock.json linguist-generated=true

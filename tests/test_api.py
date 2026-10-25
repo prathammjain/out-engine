@@ -1,0 +1,220 @@
+import pytest
+from fastapi.testclient import TestClient
+
+import out_engine.lab.models  # noqa: F401
+from out_engine.api.app import create_app
+from out_engine.db import Base, create_db_engine, normalize_db_url
+from out_engine.settings import Settings
+
+
+@pytest.fixture
+def client(catalog, tmp_path):
+    url = f"sqlite:///{tmp_path / 'lab.db'}"
+    Base.metadata.create_all(create_db_engine(url))
+    settings = Settings(database_url=url, dashboard_dist=tmp_path / "none", max_batch_matches=50)
+    return TestClient(create_app(settings, catalog))
+
+
+def _xi(client, snapshot="t20wc-2024", team="India"):
+    squads = client.get(f"/v1/snapshots/{snapshot}/squads").json()
+    return next(s for s in squads if s["team"] == team)
+
+
+def test_health_and_meta(client):
+    assert client.get("/health").json()["status"] == "ok"
+    meta = client.get("/v1/meta").json()
+    assert {"engine_version", "bundle_version", "params", "pitches"} <= set(meta)
+    assert any(p["name"] == "batting_skill_weight" and p["max"] == 2 for p in meta["params"])
+
+
+def test_catalog_endpoints(client):
+    snaps = client.get("/v1/snapshots", params={"format": "T20"}).json()
+    kinds = {s["kind"] for s in snaps}
+    assert {"year", "world_cup", "legends", "all_time"} <= kinds
+    assert any(s["id"] == "t20-2017" for s in snaps)  # not a World Cup year
+    res = client.get("/v1/players", params={"q": "virat kohli", "format": "T20", "limit": 100}).json()
+    kohli = {p["snapshot_id"]: p for p in res["items"] if not p["converted"]}
+    assert kohli["t20-2016"]["ratings"]["overall"] > kohli["t20-2022"]["ratings"]["overall"]
+    assert all(p["player_id"] == kohli["t20-2016"]["player_id"] for p in res["items"])
+    full = client.get(f"/v1/players/{kohli['t20-2016']['id']}").json()
+    assert {"observed", "skill", "sim", "provenance", "other_versions"} <= set(full)
+    assert {v["format"] for v in full["other_versions"]} == {"T20", "ODI"}
+    assert client.get("/v1/players/nope").status_code == 404
+
+
+def test_search_by_full_name_initials_and_legends(client):
+    for q, expected in (
+        ("virat kohli", "V Kohli"),
+        ("ab de villiers", "AB de Villiers"),
+        ("mahendra singh dhoni", "MS Dhoni"),
+        ("viv richards", "IVA Richards"),
+    ):
+        items = client.get("/v1/players", params={"q": q, "format": "T20"}).json()["items"]
+        assert items and all(p["name"] == expected for p in items), (q, [p["name"] for p in items][:5])
+
+
+def test_exclude_players_hides_every_version(client):
+    first = client.get("/v1/players", params={"q": "kohli", "format": "T20"}).json()["items"][0]
+    rest = client.get("/v1/players", params={"q": "virat kohli", "exclude_players": first["player_id"]}).json()
+    assert rest["total"] == 0
+
+
+def test_simulate_returns_renderable_match(client):
+    a, b = _xi(client), _xi(client, team="Australia")
+    body = {
+        "match": {"team_a": {"players": [p["id"] for p in a["xi"]]}, "team_b": {"players": [p["id"] for p in b["xi"]]}},
+        "seed": 42,
+    }
+    r = client.post("/v1/matches/simulate", json=body)
+    assert r.status_code == 200
+    m = r.json()
+    assert m["seed"] == 42 and len(m["innings"]) == 2 and m["result"]["text"]
+    assert m["innings"][0]["deliveries"][0]["commentary"]
+    assert client.post("/v1/matches/simulate", json=body).json() == m  # reproducible
+
+
+def test_simulate_validation_errors_are_structured(client):
+    a = _xi(client)
+    bad = {"match": {"team_a": {"players": [p["id"] for p in a["xi"]][:10]}, "team_b": {"players": ["x"] * 11}}}
+    r = client.post("/v1/matches/simulate", json=bad)
+    assert r.status_code == 422
+    err = r.json()["error"]
+    assert err["code"] == "invalid_match"
+    assert {i["field"] for i in err["issues"]} >= {"team_a.players", "team_b.players[0]"}
+    r = client.post("/v1/matches/simulate", json={"match": {"team_a": {}}, "params": {"wicket_scale": 9}})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "invalid_request"
+
+
+def test_batch_and_limits(client):
+    a, b = _xi(client), _xi(client, team="England")
+    match = {"team_a": {"players": [p["id"] for p in a["xi"]]}, "team_b": {"players": [p["id"] for p in b["xi"]]}}
+    r = client.post("/v1/matches/batch", json={"match": match, "n": 20, "seed": 1})
+    assert r.status_code == 200 and r.json()["matches"] == 20
+    assert (
+        client.post("/v1/matches/batch", json={"match": match, "n": 51}).json()["error"]["code"] == "too_many_matches"
+    )
+
+
+def test_calibration(client):
+    r = client.post("/v1/calibration", json={"format": "T20", "n": 30, "seed": 3})
+    assert r.status_code == 200
+    rows = {row["metric"] for row in r.json()["rows"]}
+    assert "first_innings_runs_mean" in rows
+
+
+def test_lab_notes_and_experiments(client):
+    exp = client.post(
+        "/v1/lab/experiments",
+        json={
+            "title": "India v Eng baseline",
+            "kind": "batch",
+            "request": {"n": 20},
+            "params": {},
+            "summary": {"win": 0.6},
+            "tags": ["baseline"],
+        },
+    ).json()
+    assert exp["engine_version"] and exp["bundle_version"]
+    note = client.post(
+        "/v1/lab/notes",
+        json={"title": "Chasers too strong", "kind": "challenge", "experiment_id": exp["id"], "tags": ["calibration"]},
+    ).json()
+    assert note["status"] == "open"
+    patched = client.patch(f"/v1/lab/notes/{note['id']}", json={"status": "resolved"}).json()
+    assert patched["status"] == "resolved"
+    assert [n["id"] for n in client.get("/v1/lab/notes", params={"tag": "calibration"}).json()] == [note["id"]]
+    assert client.get("/v1/lab/notes", params={"kind": "idea"}).json() == []
+    assert client.get("/v1/lab/experiments", params={"tag": "baseline"}).json()[0]["id"] == exp["id"]
+    assert client.delete(f"/v1/lab/notes/{note['id']}").status_code == 204
+
+
+def test_lab_token(catalog, tmp_path):
+    url = f"sqlite:///{tmp_path / 'lab.db'}"
+    Base.metadata.create_all(create_db_engine(url))
+    app = create_app(Settings(database_url=url, lab_token="s3cret", dashboard_dist=tmp_path), catalog)
+    c = TestClient(app)
+    assert c.get("/v1/lab/notes").status_code == 401
+    assert c.get("/v1/lab/notes", headers={"Authorization": "Bearer s3cret"}).status_code == 200
+    assert c.get("/v1/meta").json()["lab_auth_required"] is True
+
+
+def test_api_key_guards_every_engine_route(catalog, tmp_path):
+    settings = Settings(
+        database_url=f"sqlite:///{tmp_path / 'lab.db'}", api_key="k3y", lab_token="lab", dashboard_dist=tmp_path
+    )
+    c = TestClient(create_app(settings, catalog))
+    assert c.get("/health").status_code == 200  # load balancers need no key
+    for path in ("/v1/meta", "/v1/players?q=kohli", "/v1/team-years"):
+        assert c.get(path).status_code == 401
+        assert c.get(path, headers={"Authorization": "Bearer wrong"}).status_code == 401
+        assert c.get(path, headers={"Authorization": "Bearer k3y"}).status_code == 200
+        assert c.get(path, headers={"Authorization": "Bearer lab"}).status_code == 200  # founders' lab token
+    assert c.post("/v1/draft/arrange", json={"players": []}).status_code == 401
+
+
+def test_hosted_postgres_urls_get_the_psycopg_driver():
+    assert normalize_db_url("postgres://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert normalize_db_url("postgresql://u:p@h/db") == "postgresql+psycopg://u:p@h/db"
+    assert normalize_db_url("sqlite:///x.db") == "sqlite:///x.db"
+
+
+def test_team_years_for_the_dice(client):
+    all_t20 = client.get("/v1/team-years", params={"format": "T20"}).json()
+    assert any(t["id"] == "india-2012" and t["label"] == "India 2012" for t in all_t20)
+    legends = client.get("/v1/team-years", params={"kind": "legends"}).json()
+    assert len(legends) == 8 and all(t["year"] is None for t in legends)
+    india_years = client.get("/v1/team-years", params={"team": "India", "kind": "year"}).json()
+    assert len(india_years) > 15 and {t["team"] for t in india_years} == {"India"}
+
+    pool = client.get("/v1/team-years/india-2012", params={"format": "ODI"}).json()
+    assert pool["format"] == "ODI" and all(p["format"] == "ODI" for p in pool["players"])
+    kohli = next(p for p in pool["players"] if p["full_name"] == "Virat Kohli")
+    taken = client.get(
+        "/v1/team-years/india-2012", params={"format": "ODI", "exclude_players": kohli["player_id"]}
+    ).json()
+    assert taken["available"] == pool["available"] - 1
+    assert not next(p for p in taken["players"] if p["player_id"] == kohli["player_id"])["available"]
+    assert client.get("/v1/team-years/nowhere-1900").status_code == 404
+
+
+def test_ai_draft_builds_a_playable_xi(client):
+    """Eleven AI picks, one from each of eleven team-years, give a side the engine accepts."""
+    team: list[str] = []
+    for ty in (
+        "india-2012",
+        "australia-2007",
+        "west-indies-legends",
+        "pakistan-2009",
+        "england-2019",
+        "sri-lanka-2014",
+        "south-africa-2015",
+        "new-zealand-2021",
+        "india-2023",
+        "australia-2015",
+        "pakistan-2022",
+    ):
+        taken = ",".join(client.get(f"/v1/players/{pid}").json()["player_id"] for pid in team)
+        pool = client.get(f"/v1/team-years/{ty}", params={"exclude_players": taken}).json()
+        options = [p["id"] for p in pool["players"] if p["available"]]
+        res = client.post("/v1/draft/auto-pick", json={"team": team, "options": options}).json()
+        assert res["pick"]["id"] in options and res["reason"]
+        team.append(res["pick"]["id"])
+    lineup = client.post("/v1/draft/arrange", json={"players": team}).json()
+    assert len(lineup["players"]) == 11 and lineup["keeper"] in team
+    cards = lineup["players"]
+    assert sum(p["role"] in ("Bowler", "All-rounder") for p in cards) >= 5
+    other = _xi(client)["xi"]
+    taken = {p["player_id"] for p in cards}
+    if not taken & {p["player_id"] for p in other}:
+        match = {
+            "team_a": {"players": [p["id"] for p in cards], "keeper": lineup["keeper"]},
+            "team_b": {"players": [p["id"] for p in other]},
+        }
+        assert client.post("/v1/matches/simulate", json={"match": match, "seed": 1}).status_code == 200
+
+
+def test_draft_validation(client):
+    res = client.post("/v1/draft/auto-pick", json={"options": ["odi:odi-2018:nobody"]})
+    assert res.status_code == 422 and res.json()["error"]["code"] == "invalid_draft"
+    res = client.post("/v1/draft/arrange", json={"players": []})
+    assert res.status_code == 422

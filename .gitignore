@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Environment
+.env
+
+# Raw Cricsheet downloads (re-downloadable; provenance kept in manifest)
+data/raw/
+
+# Local sqlite files
+*.db
+
+# Dashboard
+dashboard/node_modules/
+dashboard/dist/
+
+.DS_Store

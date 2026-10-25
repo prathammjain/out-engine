@@ -1,0 +1,31 @@
+# Changelog
+
+Versions of the service (`pyproject.toml`). The simulation code has its own version (`ENGINE_VERSION`, in every
+match response) and the player data has a bundle version (date + content hash).
+
+## 0.2.0 (2026-10-25)
+
+Game-ready release: the dice-and-draft gameplay, pre-2003 teams, and deployment.
+
+- **Team-years.** Format-free teams for the dice ("India 2012"): everyone who played for a team in a year, one card
+  per playing format, leaning on the other format only when the room's format has little data. 408 team-years.
+- **Legend teams.** 18-player pools for the big 8 (India Legends…), each player at his peak, same role mix for every
+  country.
+- **Pre-2003 team-years.** The big-8 squads of every World Cup from 1975 to 1999 (52 team-years, 438 players) from
+  curated career records (`data/curation/classic_players.csv`, `classic_team_years.csv`), replacing `legends.csv`.
+  Short records are pulled toward typical players; classic players are linked to their Cricsheet identity by name and
+  team.
+- **Game endpoints.** `GET /v1/team-years`, `GET /v1/team-years/{id}`, `POST /v1/draft/auto-pick`,
+  `POST /v1/draft/arrange`; `game_cards` filter on `/v1/players`.
+- **Peaks and legacy** use game cards only.
+- **Security.** Optional `OUT_ENGINE_API_KEY` guards every `/v1` route; the lab token also works.
+- **Deployment.** `render.yaml` (Render Blueprint), conditional migrations in the Docker image, `postgres://` URLs
+  accepted, GitHub Actions CI (tests, dashboard, Docker image).
+- **Docs.** Study guide, integration guide, deployment guide.
+- Engine (`sim-0.1.0`) unchanged; calibration still 19/19 in both formats.
+
+## 0.1.0 (2026-10-24)
+
+First build: Cricsheet pipeline and warehouse, every-year player versions with opposition-adjusted, shrunk ratios,
+fans'-taste ratings, universal format conversion, 43 curated legends, the ball-by-ball engine with calibration, the
+v1 API and the Engine Lab.

@@ -1,0 +1,732 @@
+year,team,key
+1975,Australia,alan-hurst
+1975,Australia,alan-turner
+1975,Australia,ashley-mallett
+1975,Australia,bruce-laird
+1975,Australia,dennis-lillee
+1975,Australia,doug-walters
+1975,Australia,gary-gilmour
+1975,Australia,greg-chappell
+1975,Australia,ian-chappell
+1975,Australia,jeff-thomson
+1975,Australia,max-walker
+1975,Australia,rick-mccosker
+1975,Australia,rod-marsh
+1975,Australia,ross-edwards
+1975,England,alan-knott
+1975,England,barry-wood
+1975,England,bob-woolmer
+1975,England,chris-old
+1975,England,dennis-amiss
+1975,England,derek-underwood
+1975,England,frank-hayes
+1975,England,geoff-arnold
+1975,England,john-jameson
+1975,England,john-snow
+1975,England,keith-fletcher
+1975,England,mike-denness
+1975,England,peter-lever
+1975,England,tony-greig
+1975,India,anshuman-gaekwad
+1975,India,bishan-singh-bedi
+1975,India,brijesh-patel
+1975,India,eknath-solkar
+1975,India,farokh-engineer
+1975,India,gundappa-viswanath
+1975,India,karsan-ghavri
+1975,India,madan-lal
+1975,India,mohinder-amarnath
+1975,India,parthasarathy-sharma
+1975,India,srinivasaraghavan-venkataraghavan
+1975,India,sunil-gavaskar
+1975,India,syed-abid-ali
+1975,India,syed-kirmani
+1975,New Zealand,barry-hadlee
+1975,New Zealand,brian-hastings
+1975,New Zealand,brian-mckechnie
+1975,New Zealand,david-o-sullivan
+1975,New Zealand,dayle-hadlee
+1975,New Zealand,geoff-howarth
+1975,New Zealand,glenn-turner
+1975,New Zealand,hedley-howarth
+1975,New Zealand,john-morrison
+1975,New Zealand,john-parker
+1975,New Zealand,ken-wadsworth
+1975,New Zealand,lance-cairns
+1975,New Zealand,richard-collinge
+1975,New Zealand,richard-hadlee
+1975,Pakistan,asif-iqbal
+1975,Pakistan,asif-masood
+1975,Pakistan,imran-khan
+1975,Pakistan,javed-miandad
+1975,Pakistan,majid-khan
+1975,Pakistan,mushtaq-mohammad
+1975,Pakistan,naseer-malik
+1975,Pakistan,parvez-mir
+1975,Pakistan,sadiq-mohammad
+1975,Pakistan,sarfraz-nawaz
+1975,Pakistan,shafiq-ahmed
+1975,Pakistan,wasim-bari
+1975,Pakistan,wasim-raja
+1975,Pakistan,zaheer-abbas
+1975,Sri Lanka,ajit-de-silva
+1975,Sri Lanka,anura-ranasinghe
+1975,Sri Lanka,anura-tennekoon
+1975,Sri Lanka,bandula-warnapura
+1975,Sri Lanka,david-heyn
+1975,Sri Lanka,duleep-mendis
+1975,Sri Lanka,lalith-kaluperuma
+1975,Sri Lanka,mevan-pieris
+1975,Sri Lanka,michael-tissera
+1975,Sri Lanka,ranjit-fernando
+1975,Sri Lanka,somachandra-de-silva
+1975,Sri Lanka,sunil-wettimuny
+1975,Sri Lanka,tony-opatha
+1975,West Indies,alvin-kallicharran
+1975,West Indies,andy-roberts
+1975,West Indies,bernard-julien
+1975,West Indies,clive-lloyd
+1975,West Indies,collis-king
+1975,West Indies,deryck-murray
+1975,West Indies,gordon-greenidge
+1975,West Indies,keith-boyce
+1975,West Indies,lance-gibbs
+1975,West Indies,maurice-foster
+1975,West Indies,rohan-kanhai
+1975,West Indies,roy-fredericks
+1975,West Indies,vanburn-holder
+1975,West Indies,viv-richards
+1979,Australia,alan-hurst
+1979,Australia,allan-border
+1979,Australia,andrew-hilditch
+1979,Australia,dav-whatmore
+1979,Australia,gary-cosier
+1979,Australia,geoff-dymock
+1979,Australia,graeme-porter
+1979,Australia,graham-yallop
+1979,Australia,jeff-moss
+1979,Australia,kevin-wright
+1979,Australia,kim-hughes
+1979,Australia,rick-darling
+1979,Australia,rodney-hogg
+1979,Australia,trevor-laughlin
+1979,England,bob-taylor
+1979,England,bob-willis
+1979,England,chris-old
+1979,England,david-gower
+1979,England,derek-randall
+1979,England,geoff-miller
+1979,England,geoffrey-boycott
+1979,England,graham-gooch
+1979,England,ian-botham
+1979,England,mike-brearley
+1979,England,mike-gatting
+1979,England,mike-hendrick
+1979,England,phil-edmonds
+1979,England,wayne-larkins
+1979,India,anshuman-gaekwad
+1979,India,bharath-reddy
+1979,India,bishan-singh-bedi
+1979,India,brijesh-patel
+1979,India,dilip-vengsarkar
+1979,India,gundappa-viswanath
+1979,India,kapil-dev
+1979,India,karsan-ghavri
+1979,India,mohinder-amarnath
+1979,India,srinivasaraghavan-venkataraghavan
+1979,India,sunil-gavaskar
+1979,India,yashpal-sharma
+1979,New Zealand,brian-mckechnie
+1979,New Zealand,bruce-edgar
+1979,New Zealand,ewen-chatfield
+1979,New Zealand,gary-troup
+1979,New Zealand,geoff-howarth
+1979,New Zealand,glenn-turner
+1979,New Zealand,jeremy-coney
+1979,New Zealand,john-morrison
+1979,New Zealand,john-wright
+1979,New Zealand,lance-cairns
+1979,New Zealand,mark-burgess
+1979,New Zealand,richard-hadlee
+1979,New Zealand,warren-lees
+1979,New Zealand,warren-stott
+1979,Pakistan,asif-iqbal
+1979,Pakistan,haroon-rasheed
+1979,Pakistan,hasan-jamil
+1979,Pakistan,imran-khan
+1979,Pakistan,iqbal-qasim
+1979,Pakistan,javed-miandad
+1979,Pakistan,majid-khan
+1979,Pakistan,mudassar-nazar
+1979,Pakistan,sadiq-mohammad
+1979,Pakistan,sarfraz-nawaz
+1979,Pakistan,sikander-bakht
+1979,Pakistan,wasim-bari
+1979,Pakistan,wasim-raja
+1979,Pakistan,zaheer-abbas
+1979,Sri Lanka,ajit-de-silva
+1979,Sri Lanka,anura-tennekoon
+1979,Sri Lanka,bandula-warnapura
+1979,Sri Lanka,duleep-mendis
+1979,Sri Lanka,ranjan-gunatilleke
+1979,Sri Lanka,ranjan-madugalle
+1979,Sri Lanka,rohan-jayasekera
+1979,Sri Lanka,roy-dias
+1979,Sri Lanka,somachandra-de-silva
+1979,Sri Lanka,stanley-de-silva
+1979,Sri Lanka,sudath-pasqual
+1979,Sri Lanka,sunil-jayasinghe
+1979,Sri Lanka,sunil-wettimuny
+1979,Sri Lanka,tony-opatha
+1979,West Indies,alvin-kallicharran
+1979,West Indies,andy-roberts
+1979,West Indies,clive-lloyd
+1979,West Indies,colin-croft
+1979,West Indies,collis-king
+1979,West Indies,deryck-murray
+1979,West Indies,desmond-haynes
+1979,West Indies,faoud-bacchus
+1979,West Indies,gordon-greenidge
+1979,West Indies,joel-garner
+1979,West Indies,larry-gomes
+1979,West Indies,malcolm-marshall
+1979,West Indies,michael-holding
+1979,West Indies,viv-richards
+1983,Australia,allan-border
+1983,Australia,david-hookes
+1983,Australia,dennis-lillee
+1983,Australia,geoff-lawson
+1983,Australia,graeme-wood
+1983,Australia,graham-yallop
+1983,Australia,jeff-thomson
+1983,Australia,ken-macleay
+1983,Australia,kepler-wessels
+1983,Australia,kim-hughes
+1983,Australia,rod-marsh
+1983,Australia,rodney-hogg
+1983,Australia,tom-hogan
+1983,Australia,trevor-chappell
+1983,England,allan-lamb
+1983,England,bob-willis
+1983,England,chris-tavar
+1983,England,david-gower
+1983,England,derek-randall
+1983,England,graeme-fowler
+1983,England,graham-dilley
+1983,England,ian-botham
+1983,England,ian-gould
+1983,England,mike-gatting
+1983,England,norman-cowans
+1983,England,paul-allott
+1983,England,trevor-jesty
+1983,England,vic-marks
+1983,India,balwinder-sandhu
+1983,India,dilip-vengsarkar
+1983,India,kapil-dev
+1983,India,kirti-azad
+1983,India,krishnamachari-srikkanth
+1983,India,madan-lal
+1983,India,mohinder-amarnath
+1983,India,ravi-shastri
+1983,India,roger-binny
+1983,India,sandeep-patil
+1983,India,sunil-gavaskar
+1983,India,syed-kirmani
+1983,India,yashpal-sharma
+1983,New Zealand,bruce-edgar
+1983,New Zealand,ewen-chatfield
+1983,New Zealand,geoff-howarth
+1983,New Zealand,glenn-turner
+1983,New Zealand,ian-smith
+1983,New Zealand,jeff-crowe
+1983,New Zealand,jeremy-coney
+1983,New Zealand,john-bracewell
+1983,New Zealand,john-wright
+1983,New Zealand,lance-cairns
+1983,New Zealand,martin-crowe
+1983,New Zealand,martin-snedden
+1983,New Zealand,richard-hadlee
+1983,New Zealand,warren-lees
+1983,Pakistan,abdul-qadir
+1983,Pakistan,ijaz-faqih
+1983,Pakistan,imran-khan
+1983,Pakistan,javed-miandad
+1983,Pakistan,mansoor-akhtar
+1983,Pakistan,mohsin-khan
+1983,Pakistan,mudassar-nazar
+1983,Pakistan,rashid-khan
+1983,Pakistan,sarfraz-nawaz
+1983,Pakistan,shahid-mahboob
+1983,Pakistan,tahir-naqqash
+1983,Pakistan,wasim-bari
+1983,Pakistan,wasim-raja
+1983,Pakistan,zaheer-abbas
+1983,Sri Lanka,arjuna-ranatunga
+1983,Sri Lanka,ashantha-de-mel
+1983,Sri Lanka,athula-samarasekera
+1983,Sri Lanka,brendon-kuruppu
+1983,Sri Lanka,duleep-mendis
+1983,Sri Lanka,granville-de-silva
+1983,Sri Lanka,guy-de-alwis
+1983,Sri Lanka,ranjan-madugalle
+1983,Sri Lanka,roy-dias
+1983,Sri Lanka,rumesh-ratnayake
+1983,Sri Lanka,sidath-wettimuny
+1983,Sri Lanka,somachandra-de-silva
+1983,Sri Lanka,susil-fernando
+1983,Sri Lanka,vinothen-john
+1983,West Indies,andy-roberts
+1983,West Indies,clive-lloyd
+1983,West Indies,desmond-haynes
+1983,West Indies,faoud-bacchus
+1983,West Indies,gordon-greenidge
+1983,West Indies,gus-logie
+1983,West Indies,jeff-dujon
+1983,West Indies,joel-garner
+1983,West Indies,larry-gomes
+1983,West Indies,malcolm-marshall
+1983,West Indies,michael-holding
+1983,West Indies,viv-richards
+1983,West Indies,wayne-daniel
+1983,West Indies,winston-davis
+1987,Australia,allan-border
+1987,Australia,andrew-zesers
+1987,Australia,bruce-reid
+1987,Australia,craig-mcdermott
+1987,Australia,david-boon
+1987,Australia,dean-jones
+1987,Australia,geoff-marsh
+1987,Australia,greg-dyer
+1987,Australia,mike-veletta
+1987,Australia,peter-taylor
+1987,Australia,simon-o-donnell
+1987,Australia,steve-waugh
+1987,Australia,tim-may
+1987,Australia,tom-moody
+1987,England,allan-lamb
+1987,England,bill-athey
+1987,England,chris-broad
+1987,England,derek-pringle
+1987,England,eddie-hemmings
+1987,England,gladstone-small
+1987,England,graham-gooch
+1987,England,john-emburey
+1987,England,mike-gatting
+1987,England,neil-foster
+1987,England,paul-downton
+1987,England,phillip-defreitas
+1987,England,tim-robinson
+1987,India,chandrakant-pandit
+1987,India,chetan-sharma
+1987,India,dilip-vengsarkar
+1987,India,kapil-dev
+1987,India,kiran-more
+1987,India,krishnamachari-srikkanth
+1987,India,laxman-sivaramakrishnan
+1987,India,maninder-singh
+1987,India,manoj-prabhakar
+1987,India,mohammad-azharuddin
+1987,India,navjot-singh-sidhu
+1987,India,ravi-shastri
+1987,India,roger-binny
+1987,India,sunil-gavaskar
+1987,New Zealand,andrew-jones
+1987,New Zealand,danny-morrison
+1987,New Zealand,dipak-patel
+1987,New Zealand,ewen-chatfield
+1987,New Zealand,ian-smith
+1987,New Zealand,jeff-crowe
+1987,New Zealand,john-bracewell
+1987,New Zealand,john-wright
+1987,New Zealand,ken-rutherford
+1987,New Zealand,martin-crowe
+1987,New Zealand,martin-snedden
+1987,New Zealand,phil-horne
+1987,New Zealand,stephen-boock
+1987,New Zealand,willie-watson
+1987,Pakistan,abdul-qadir
+1987,Pakistan,ijaz-ahmed
+1987,Pakistan,imran-khan
+1987,Pakistan,javed-miandad
+1987,Pakistan,mansoor-akhtar
+1987,Pakistan,manzoor-elahi
+1987,Pakistan,mudassar-nazar
+1987,Pakistan,ramiz-raja
+1987,Pakistan,saleem-jaffar
+1987,Pakistan,saleem-malik
+1987,Pakistan,saleem-yousuf
+1987,Pakistan,shoaib-mohammad
+1987,Pakistan,tauseef-ahmed
+1987,Pakistan,wasim-akram
+1987,Sri Lanka,aravinda-de-silva
+1987,Sri Lanka,arjuna-ranatunga
+1987,Sri Lanka,asanka-gurusinha
+1987,Sri Lanka,ashantha-de-mel
+1987,Sri Lanka,brendon-kuruppu
+1987,Sri Lanka,don-anurasiri
+1987,Sri Lanka,duleep-mendis
+1987,Sri Lanka,ranjan-madugalle
+1987,Sri Lanka,ravi-ratnayeke
+1987,Sri Lanka,roshan-mahanama
+1987,Sri Lanka,roy-dias
+1987,Sri Lanka,rumesh-ratnayake
+1987,Sri Lanka,sridharan-jeganathan
+1987,Sri Lanka,vinothen-john
+1987,West Indies,carl-hooper
+1987,West Indies,carlisle-best
+1987,West Indies,courtney-walsh
+1987,West Indies,desmond-haynes
+1987,West Indies,eldine-baptiste
+1987,West Indies,gus-logie
+1987,West Indies,jeff-dujon
+1987,West Indies,patrick-patterson
+1987,West Indies,phil-simmons
+1987,West Indies,richie-richardson
+1987,West Indies,roger-harper
+1987,West Indies,viv-richards
+1987,West Indies,winston-benjamin
+1992,Australia,allan-border
+1992,Australia,bruce-reid
+1992,Australia,craig-mcdermott
+1992,Australia,david-boon
+1992,Australia,dean-jones
+1992,Australia,geoff-marsh
+1992,Australia,ian-healy
+1992,Australia,mark-taylor
+1992,Australia,mark-waugh
+1992,Australia,merv-hughes
+1992,Australia,mike-whitney
+1992,Australia,peter-taylor
+1992,Australia,steve-waugh
+1992,Australia,tom-moody
+1992,England,alec-stewart
+1992,England,allan-lamb
+1992,England,chris-lewis
+1992,England,derek-pringle
+1992,England,dermot-reeve
+1992,England,gladstone-small
+1992,England,graeme-hick
+1992,England,graham-gooch
+1992,England,ian-botham
+1992,England,neil-fairbrother
+1992,England,phil-tufnell
+1992,England,phillip-defreitas
+1992,England,richard-illingworth
+1992,England,robin-smith
+1992,India,ajay-jadeja
+1992,India,javagal-srinath
+1992,India,kapil-dev
+1992,India,kiran-more
+1992,India,krishnamachari-srikkanth
+1992,India,manoj-prabhakar
+1992,India,mohammad-azharuddin
+1992,India,pravin-amre
+1992,India,ravi-shastri
+1992,India,sachin-tendulkar
+1992,India,sanjay-manjrekar
+1992,India,subroto-banerjee
+1992,India,venkatapathy-raju
+1992,India,vinod-kambli
+1992,New Zealand,andrew-jones
+1992,New Zealand,chris-cairns
+1992,New Zealand,chris-harris
+1992,New Zealand,danny-morrison
+1992,New Zealand,dipak-patel
+1992,New Zealand,gavin-larsen
+1992,New Zealand,ian-smith
+1992,New Zealand,john-wright
+1992,New Zealand,ken-rutherford
+1992,New Zealand,mark-greatbatch
+1992,New Zealand,martin-crowe
+1992,New Zealand,murphy-su-a
+1992,New Zealand,rod-latham
+1992,New Zealand,willie-watson
+1992,Pakistan,aamer-sohail
+1992,Pakistan,aaqib-javed
+1992,Pakistan,ijaz-ahmed
+1992,Pakistan,imran-khan
+1992,Pakistan,inzamam-ul-haq
+1992,Pakistan,iqbal-sikander
+1992,Pakistan,javed-miandad
+1992,Pakistan,moin-khan
+1992,Pakistan,mushtaq-ahmed
+1992,Pakistan,ramiz-raja
+1992,Pakistan,saleem-malik
+1992,Pakistan,wasim-akram
+1992,Pakistan,wasim-haider
+1992,Pakistan,zahid-fazal
+1992,South Africa,adrian-kuiper
+1992,South Africa,allan-donald
+1992,South Africa,andrew-hudson
+1992,South Africa,brian-mcmillan
+1992,South Africa,dave-richardson
+1992,South Africa,hansie-cronje
+1992,South Africa,jonty-rhodes
+1992,South Africa,kepler-wessels
+1992,South Africa,mark-rushmere
+1992,South Africa,meyrick-pringle
+1992,South Africa,omar-henry
+1992,South Africa,peter-kirsten
+1992,South Africa,richard-snell
+1992,South Africa,tertius-bosch
+1992,Sri Lanka,aravinda-de-silva
+1992,Sri Lanka,arjuna-ranatunga
+1992,Sri Lanka,asanka-gurusinha
+1992,Sri Lanka,athula-samarasekera
+1992,Sri Lanka,champaka-ramanayake
+1992,Sri Lanka,chandika-hathurusingha
+1992,Sri Lanka,don-anurasiri
+1992,Sri Lanka,graeme-labrooy
+1992,Sri Lanka,hashan-tillakaratne
+1992,Sri Lanka,kapila-wijegunawardene
+1992,Sri Lanka,pramodya-wickramasinghe
+1992,Sri Lanka,roshan-mahanama
+1992,Sri Lanka,ruwan-kalpage
+1992,Sri Lanka,sanath-jayasuriya
+1992,West Indies,anderson-cummins
+1992,West Indies,brian-lara
+1992,West Indies,carl-hooper
+1992,West Indies,curtly-ambrose
+1992,West Indies,david-williams
+1992,West Indies,desmond-haynes
+1992,West Indies,gus-logie
+1992,West Indies,keith-arthurton
+1992,West Indies,malcolm-marshall
+1992,West Indies,patrick-patterson
+1992,West Indies,phil-simmons
+1992,West Indies,richie-richardson
+1992,West Indies,roger-harper
+1992,West Indies,winston-benjamin
+1996,Australia,craig-mcdermott
+1996,Australia,damien-fleming
+1996,Australia,glenn-mcgrath
+1996,Australia,ian-healy
+1996,Australia,mark-taylor
+1996,Australia,mark-waugh
+1996,Australia,michael-bevan
+1996,Australia,michael-slater
+1996,Australia,paul-reiffel
+1996,Australia,ricky-ponting
+1996,Australia,shane-lee
+1996,Australia,shane-warne
+1996,Australia,steve-waugh
+1996,Australia,stuart-law
+1996,England,alec-stewart
+1996,England,craig-white
+1996,England,darren-gough
+1996,England,dermot-reeve
+1996,England,dominic-cork
+1996,England,graeme-hick
+1996,England,graham-thorpe
+1996,England,jack-russell
+1996,England,michael-atherton
+1996,England,neil-fairbrother
+1996,England,neil-smith
+1996,England,peter-martin
+1996,England,phillip-defreitas
+1996,England,richard-illingworth
+1996,England,robin-smith
+1996,India,aashish-kapoor
+1996,India,ajay-jadeja
+1996,India,anil-kumble
+1996,India,javagal-srinath
+1996,India,manoj-prabhakar
+1996,India,mohammad-azharuddin
+1996,India,navjot-singh-sidhu
+1996,India,nayan-mongia
+1996,India,sachin-tendulkar
+1996,India,salil-ankola
+1996,India,sanjay-manjrekar
+1996,India,venkatapathy-raju
+1996,India,venkatesh-prasad
+1996,India,vinod-kambli
+1996,New Zealand,adam-parore
+1996,New Zealand,chris-cairns
+1996,New Zealand,chris-harris
+1996,New Zealand,craig-spearman
+1996,New Zealand,danny-morrison
+1996,New Zealand,dion-nash
+1996,New Zealand,dipak-patel
+1996,New Zealand,gavin-larsen
+1996,New Zealand,lee-germon
+1996,New Zealand,nathan-astle
+1996,New Zealand,robert-kennedy
+1996,New Zealand,roger-twose
+1996,New Zealand,shane-thomson
+1996,New Zealand,stephen-fleming
+1996,Pakistan,aamer-sohail
+1996,Pakistan,aaqib-javed
+1996,Pakistan,ata-ur-rehman
+1996,Pakistan,ijaz-ahmed
+1996,Pakistan,inzamam-ul-haq
+1996,Pakistan,javed-miandad
+1996,Pakistan,mushtaq-ahmed
+1996,Pakistan,ramiz-raja
+1996,Pakistan,rashid-latif
+1996,Pakistan,saeed-anwar
+1996,Pakistan,saleem-malik
+1996,Pakistan,saqlain-mushtaq
+1996,Pakistan,waqar-younis
+1996,Pakistan,wasim-akram
+1996,South Africa,allan-donald
+1996,South Africa,andrew-hudson
+1996,South Africa,brian-mcmillan
+1996,South Africa,craig-matthews
+1996,South Africa,daryll-cullinan
+1996,South Africa,fanie-de-villiers
+1996,South Africa,gary-kirsten
+1996,South Africa,hansie-cronje
+1996,South Africa,jacques-kallis
+1996,South Africa,jonty-rhodes
+1996,South Africa,pat-symcox
+1996,South Africa,paul-adams
+1996,South Africa,shaun-pollock
+1996,Sri Lanka,aravinda-de-silva
+1996,Sri Lanka,arjuna-ranatunga
+1996,Sri Lanka,asanka-gurusinha
+1996,Sri Lanka,chaminda-vaas
+1996,Sri Lanka,hashan-tillakaratne
+1996,Sri Lanka,kumar-dharmasena
+1996,Sri Lanka,marvan-atapattu
+1996,Sri Lanka,muttiah-muralitharan
+1996,Sri Lanka,pramodya-wickramasinghe
+1996,Sri Lanka,ravindra-pushpakumara
+1996,Sri Lanka,romesh-kaluwitharana
+1996,Sri Lanka,roshan-mahanama
+1996,Sri Lanka,sanath-jayasuriya
+1996,Sri Lanka,upul-chandana
+1996,West Indies,brian-lara
+1996,West Indies,cameron-cuffy
+1996,West Indies,courtney-browne
+1996,West Indies,courtney-walsh
+1996,West Indies,curtly-ambrose
+1996,West Indies,ian-bishop
+1996,West Indies,jimmy-adams
+1996,West Indies,keith-arthurton
+1996,West Indies,ottis-gibson
+1996,West Indies,phil-simmons
+1996,West Indies,richie-richardson
+1996,West Indies,roger-harper
+1996,West Indies,roland-holder
+1996,West Indies,sherwin-campbell
+1996,West Indies,shivnarine-chanderpaul
+1999,Australia,adam-dale
+1999,Australia,adam-gilchrist
+1999,Australia,brendon-julian
+1999,Australia,damien-fleming
+1999,Australia,damien-martyn
+1999,Australia,darren-lehmann
+1999,Australia,glenn-mcgrath
+1999,Australia,mark-waugh
+1999,Australia,michael-bevan
+1999,Australia,paul-reiffel
+1999,Australia,ricky-ponting
+1999,Australia,shane-lee
+1999,Australia,shane-warne
+1999,Australia,steve-waugh
+1999,Australia,tom-moody
+1999,England,adam-hollioake
+1999,England,alan-mullally
+1999,England,alec-stewart
+1999,England,andrew-flintoff
+1999,England,angus-fraser
+1999,England,darren-gough
+1999,England,graeme-hick
+1999,England,graham-thorpe
+1999,England,ian-austin
+1999,England,mark-ealham
+1999,England,nasser-hussain
+1999,England,neil-fairbrother
+1999,England,nick-knight
+1999,England,robert-croft
+1999,England,vince-wells
+1999,India,ajay-jadeja
+1999,India,ajit-agarkar
+1999,India,amay-khurasiya
+1999,India,anil-kumble
+1999,India,debashish-mohanty
+1999,India,javagal-srinath
+1999,India,mohammad-azharuddin
+1999,India,nayan-mongia
+1999,India,nikhil-chopra
+1999,India,rahul-dravid
+1999,India,robin-singh
+1999,India,sachin-tendulkar
+1999,India,sadagoppan-ramesh
+1999,India,sourav-ganguly
+1999,India,venkatesh-prasad
+1999,New Zealand,adam-parore
+1999,New Zealand,carl-bulfin
+1999,New Zealand,chris-cairns
+1999,New Zealand,chris-harris
+1999,New Zealand,craig-mcmillan
+1999,New Zealand,daniel-vettori
+1999,New Zealand,dion-nash
+1999,New Zealand,gavin-larsen
+1999,New Zealand,geoff-allott
+1999,New Zealand,matt-horne
+1999,New Zealand,matthew-hart
+1999,New Zealand,nathan-astle
+1999,New Zealand,roger-twose
+1999,New Zealand,simon-doull
+1999,New Zealand,stephen-fleming
+1999,Pakistan,abdul-razzaq
+1999,Pakistan,azhar-mahmood
+1999,Pakistan,ijaz-ahmed
+1999,Pakistan,inzamam-ul-haq
+1999,Pakistan,mohammad-yousuf
+1999,Pakistan,moin-khan
+1999,Pakistan,mushtaq-ahmed
+1999,Pakistan,saeed-anwar
+1999,Pakistan,saleem-malik
+1999,Pakistan,saqlain-mushtaq
+1999,Pakistan,shahid-afridi
+1999,Pakistan,shoaib-akhtar
+1999,Pakistan,wajahatullah-wasti
+1999,Pakistan,waqar-younis
+1999,Pakistan,wasim-akram
+1999,South Africa,alan-dawson
+1999,South Africa,allan-donald
+1999,South Africa,dale-benkenstein
+1999,South Africa,daryll-cullinan
+1999,South Africa,derek-crookes
+1999,South Africa,gary-kirsten
+1999,South Africa,hansie-cronje
+1999,South Africa,herschelle-gibbs
+1999,South Africa,jacques-kallis
+1999,South Africa,jonty-rhodes
+1999,South Africa,lance-klusener
+1999,South Africa,mark-boucher
+1999,South Africa,nicky-boje
+1999,South Africa,shaun-pollock
+1999,South Africa,steve-elworthy
+1999,Sri Lanka,aravinda-de-silva
+1999,Sri Lanka,arjuna-ranatunga
+1999,Sri Lanka,chaminda-vaas
+1999,Sri Lanka,chandika-hathurusingha
+1999,Sri Lanka,eric-upashantha
+1999,Sri Lanka,hashan-tillakaratne
+1999,Sri Lanka,mahela-jayawardene
+1999,Sri Lanka,marvan-atapattu
+1999,Sri Lanka,muttiah-muralitharan
+1999,Sri Lanka,pramodya-wickramasinghe
+1999,Sri Lanka,romesh-kaluwitharana
+1999,Sri Lanka,roshan-mahanama
+1999,Sri Lanka,ruwan-kalpage
+1999,Sri Lanka,sanath-jayasuriya
+1999,Sri Lanka,upul-chandana
+1999,West Indies,brian-lara
+1999,West Indies,courtney-walsh
+1999,West Indies,curtly-ambrose
+1999,West Indies,henderson-bryan
+1999,West Indies,jimmy-adams
+1999,West Indies,keith-arthurton
+1999,West Indies,mervyn-dillon
+1999,West Indies,nehemiah-perry
+1999,West Indies,phil-simmons
+1999,West Indies,reon-king
+1999,West Indies,ricardo-powell
+1999,West Indies,ridley-jacobs
+1999,West Indies,sherwin-campbell
+1999,West Indies,shivnarine-chanderpaul
+1999,West Indies,stuart-williams

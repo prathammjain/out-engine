@@ -1,0 +1,5 @@
+format,from_year,to_year,bat_strike_rate,bat_average,bowl_economy,bowl_strike_rate,source
+ODI,1971,1979,60.0,27.0,3.95,45.0,approximation extrapolated from 2002-04 Cricsheet averages and known scoring trends (verify)
+ODI,1980,1989,63.0,26.5,4.15,44.0,approximation extrapolated from 2002-04 Cricsheet averages and known scoring trends (verify)
+ODI,1990,1996,66.5,26.5,4.35,43.0,approximation extrapolated from 2002-04 Cricsheet averages and known scoring trends (verify)
+ODI,1997,2002,70.0,26.8,4.55,42.0,approximation extrapolated from 2002-04 Cricsheet averages and known scoring trends (verify)
