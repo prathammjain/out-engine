@@ -251,3 +251,11 @@ def test_lite_bundle_plays_the_game_exactly_like_the_full_one(catalog, tmp_path)
     assert full_m["innings"] == lite_m["innings"] and full_m["result"] == lite_m["result"]
     assert lite_c.get("/v1/meta").json()["lite"] is True
     assert lite_c.post("/v1/calibration", json={"n": 20}).json()["error"]["code"] == "not_available"
+
+
+def test_keep_awake_starts_and_stops_cleanly(catalog, tmp_path, monkeypatch):
+    for url in ("", "http://127.0.0.1:9"):  # no public URL (warns), and one that is unreachable (pings just fail)
+        monkeypatch.setenv("RENDER_EXTERNAL_URL", url)
+        app = create_app(Settings(enable_lab=False, keep_awake=True, dashboard_dist=tmp_path), catalog)
+        with TestClient(app) as c:  # runs start-up and shutdown
+            assert c.get("/health").status_code == 200

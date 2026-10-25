@@ -38,9 +38,12 @@ The repository contains `render.yaml`, a Render "Blueprint" that sets everything
 
 **Free plan limits** (Render's rules at the time of writing; check their pricing page):
 
-- The service **sleeps after about 15 minutes without requests**. The next request wakes it, which takes about a
-  minute (start-up plus loading the cards). Give the game backend's first call a long timeout (90 s) or ping
-  `/health` when a room opens.
+- The service would **sleep after about 15 minutes without requests**. To prevent that, `OUT_ENGINE_KEEP_AWAKE`
+  makes the engine call its own public `/health` every 10 minutes (`RENDER_EXTERNAL_URL`, set by Render), which
+  counts as a visit. If it ever does sleep (for example after Render restarts it), the next request wakes it in
+  about a minute, so keep a generous timeout (90 s) on the game backend's calls.
+- Free instance hours are limited per account each month (750 at the time of writing). One always-awake service
+  uses about 744 in a 31-day month, so **keep only one free service running** in the account.
 - A small share of CPU: one T20 match still takes milliseconds, but batch runs are capped at 200 matches
   (`OUT_ENGINE_MAX_BATCH_MATCHES`). Batches are a lab tool anyway.
 - A monthly allowance of free running hours per account.
@@ -73,6 +76,7 @@ All settings are environment variables. Defaults suit local development; see `.e
 | `OUT_ENGINE_CORS_ORIGINS` | `http://localhost:5173` | empty | Browser origins allowed to call the API directly. |
 | `OUT_ENGINE_MAX_BATCH_MATCHES` | `2000` | `200` (lite) | Largest batch or calibration run accepted. |
 | `OUT_ENGINE_BUNDLE_PATH` | `artifacts/profile_bundle.json.gz` | the lite bundle | Which player data to load: full or lite. |
+| `OUT_ENGINE_KEEP_AWAKE` | `false` | `true` | Ping our own public `/health` every 10 minutes so the free plan never sleeps |
 | `PORT` | `8000` | set by Render | The port the container listens on. |
 
 `/health`, `/docs` (interactive API documentation) and the lab's page files stay open without a key; they contain no

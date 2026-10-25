@@ -26,6 +26,8 @@ class Settings(BaseSettings):
     # (local development). Always set it on a deployed engine.
     api_key: str = ""
     enable_lab: bool = True
+    # Ping our own public URL every 10 minutes so a free-plan host (Render) never sleeps. Needs RENDER_EXTERNAL_URL.
+    keep_awake: bool = False
     # Optional shared secret for the lab endpoints (send as "Authorization: Bearer <token>").
     # Leave empty for local use; set it whenever the service is reachable by others.
     lab_token: str = ""

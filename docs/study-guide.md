@@ -619,6 +619,9 @@ interactive documentation automatically at `/docs`. **Uvicorn** is the web serve
 
 ### 4.2 The app (`api/app.py`)
 
+When `OUT_ENGINE_KEEP_AWAKE` is on, `_keep_awake` calls the service's own public `/health` every 10 minutes, so
+Render's free plan never puts it to sleep.
+
 `create_app` builds the service: it loads settings and the catalog, creates the `Engine`, adds CORS rules (which
 websites may call it from a browser), installs the uniform error format, mounts the routers (`routes`, `game`, and
 `lab` if enabled), adds `/health`, and serves the built dashboard at `/lab/`.
@@ -895,7 +898,7 @@ Before every commit: `uv run ruff check src tests migrations && uv run mypy src 
 
 | What you see | What it means | What to do |
 |---|---|---|
-| The first call after a quiet spell takes about a minute | The free plan put the service to sleep | Normal on the free plan; use a long timeout for the first call, or ping `/health` when a room opens |
+| The first call after a quiet spell takes about a minute | The free plan put the service to sleep (the keep-awake ping stops while it restarts) | Normal after a restart on the free plan; keep a long timeout. Check `OUT_ENGINE_KEEP_AWAKE=true` in Render |
 | Render shows the service "unhealthy" | `/health` does not answer: the app failed to start | Render logs. Usually the lab database (migrations) or memory. With `OUT_ENGINE_ENABLE_LAB=false` the engine starts without any database. |
 | Memory warnings or restarts | The plan is too small for ~450 MB of cards | Use a plan with at least 1 GB (Standard on Render) |
 | Game gets `401` | Key mismatch | Copy `OUT_ENGINE_API_KEY` from Render into the backend again |

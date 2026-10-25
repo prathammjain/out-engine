@@ -221,7 +221,8 @@ online lab (about 450 MB, paid plan later). Founders run the full engine and the
 (`.github/workflows/ci.yml`) runs lint, type checks, tests, the dashboard build and a Docker build on every push.
 
 - **The game backend** sends `Authorization: Bearer <OUT_ENGINE_API_KEY>` on every `/v1` call.
-- **Free plan:** the service sleeps after about 15 minutes idle; the first request after that takes about a minute.
+- **Free plan:** Render sleeps idle services after ~15 minutes; the engine pings its own `/health` every 10 minutes
+  (`OUT_ENGINE_KEEP_AWAKE`) so it stays awake.
 
 Step by step, every setting, data updates and scaling: [docs/deployment.md](docs/deployment.md).
 

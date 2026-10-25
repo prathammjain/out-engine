@@ -3,8 +3,13 @@
 Run locally:  uv run out-engine serve   (API docs at /docs, Engine Lab at /lab/ when built)
 """
 
+import asyncio
+import logging
+import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 
+import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
@@ -17,6 +22,35 @@ from out_engine.catalog import Catalog
 from out_engine.settings import Settings, get_settings
 from out_engine.sim import Engine
 
+log = logging.getLogger("out_engine")
+KEEP_AWAKE_EVERY_SECONDS = 600  # Render's free plan sleeps after ~15 minutes without inbound requests
+
+
+async def _keep_awake(url: str) -> None:
+    """Ping our own public /health every 10 minutes so a free-plan host never puts the service to sleep."""
+    async with httpx.AsyncClient(timeout=30) as client:
+        while True:
+            await asyncio.sleep(KEEP_AWAKE_EVERY_SECONDS)
+            try:
+                await client.get(url)
+            except httpx.HTTPError as exc:  # a missed ping only means the next one tries again
+                log.warning("keep-awake ping failed: %s", exc)
+
+
+@asynccontextmanager
+async def _lifespan(app: FastAPI):
+    task = None
+    if app.state.settings.keep_awake:
+        public = os.environ.get("RENDER_EXTERNAL_URL", "")  # set by Render on every web service
+        if public:
+            task = asyncio.create_task(_keep_awake(f"{public.rstrip('/')}/health"))
+            log.info("keep-awake: pinging %s/health every %ss", public, KEEP_AWAKE_EVERY_SECONDS)
+        else:
+            log.warning("keep-awake is on but RENDER_EXTERNAL_URL is not set; nothing to ping")
+    yield
+    if task:
+        task.cancel()
+
 
 def create_app(settings: Settings | None = None, catalog: Catalog | None = None) -> FastAPI:
     settings = settings or get_settings()
@@ -26,6 +60,7 @@ def create_app(settings: Settings | None = None, catalog: Catalog | None = None)
         version=__version__,
         description="Ball-by-ball cricket simulation engine with historical player profiles. "
         "Data: Cricsheet (ODC-BY 1.0).",
+        lifespan=_lifespan,
     )
     app.state.settings = settings
     app.state.catalog = catalog

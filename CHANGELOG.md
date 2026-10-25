@@ -3,6 +3,11 @@
 Versions of the service (`pyproject.toml`). The simulation code has its own version (`ENGINE_VERSION`, in every
 match response) and the player data has a bundle version (date + content hash).
 
+## 0.3.1 (2026-10-25)
+
+- `OUT_ENGINE_KEEP_AWAKE`: the engine pings its own public `/health` every 10 minutes so Render's free plan never
+  puts it to sleep. On in `render.yaml`.
+
 ## 0.3.0 (2026-10-25)
 
 Out Engine Lite: free hosting with identical matches.

@@ -25,6 +25,8 @@ services:
         value: ""
       - key: OUT_ENGINE_MAX_BATCH_MATCHES # the free plan has a small CPU share; batches are a lab tool
         value: "200"
+      - key: OUT_ENGINE_KEEP_AWAKE # the engine pings its own /health every 10 minutes, so it never sleeps
+        value: "true"
 
 # Later, the full engine with the online lab (paid): set `plan: standard`, OUT_ENGINE_BUNDLE_PATH to
 # /app/artifacts/profile_bundle.json.gz, OUT_ENGINE_ENABLE_LAB to "true", and add:
