@@ -625,7 +625,9 @@ websites may call it from a browser), installs the uniform error format, mounts 
   `Authorization: Bearer <key>`. The lab token is accepted too, so founders can use the lab. Keys are compared with
   `secrets.compare_digest`, which takes the same time whatever the input, so an attacker cannot guess the key
   letter by letter from response times.
-- `require_token` (in `lab.py`): when `OUT_ENGINE_LAB_TOKEN` is set, the `/v1/lab/*` endpoints need it.
+- `require_token` (in `lab.py`): the `/v1/lab/*` endpoints need the lab token, or the API key if no lab token is set.
+  They are open only when neither secret is set (local development). This "fail closed" rule means forgetting the
+  lab token never leaves the lab notes open on a deployed engine.
 - `/health`, `/docs` and the dashboard's files stay open; they contain no player data.
 
 ### 4.4 Errors (`api/errors.py`)

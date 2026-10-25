@@ -15,7 +15,9 @@ from out_engine.lab.models import NOTE_KINDS, NOTE_STATUSES, LabExperiment, LabN
 
 
 def require_token(request: Request, authorization: Annotated[str | None, Header()] = None) -> None:
-    token = request.app.state.settings.lab_token
+    # Fail closed: without a lab token the API key guards the lab too; open only when no secret is set (local use).
+    settings = request.app.state.settings
+    token = settings.lab_token or settings.api_key
     if not token:
         return
     supplied = (authorization or "").removeprefix("Bearer ").strip()

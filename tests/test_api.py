@@ -150,6 +150,15 @@ def test_api_key_guards_every_engine_route(catalog, tmp_path):
         assert c.get(path, headers={"Authorization": "Bearer k3y"}).status_code == 200
         assert c.get(path, headers={"Authorization": "Bearer lab"}).status_code == 200  # founders' lab token
     assert c.post("/v1/draft/arrange", json={"players": []}).status_code == 401
+    assert c.get("/v1/lab/notes", headers={"Authorization": "Bearer k3y"}).status_code == 401  # game key: no lab
+
+
+def test_lab_stays_closed_when_only_the_api_key_is_set(catalog, tmp_path):
+    url = f"sqlite:///{tmp_path / 'lab.db'}"
+    Base.metadata.create_all(create_db_engine(url))
+    c = TestClient(create_app(Settings(database_url=url, api_key="k3y", dashboard_dist=tmp_path), catalog))
+    assert c.get("/v1/lab/notes").status_code == 401
+    assert c.get("/v1/lab/notes", headers={"Authorization": "Bearer k3y"}).status_code == 200
 
 
 def test_hosted_postgres_urls_get_the_psycopg_driver():

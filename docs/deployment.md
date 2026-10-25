@@ -56,7 +56,7 @@ All settings are environment variables. Defaults suit local development; see `.e
 | Variable | Default | On Render | Purpose |
 |---|---|---|---|
 | `OUT_ENGINE_API_KEY` | empty = open | generated | Required on every `/v1` engine call when set. The lab token is accepted too. |
-| `OUT_ENGINE_LAB_TOKEN` | empty = open | generated | Required on `/v1/lab/*`. Founders paste it into the lab. |
+| `OUT_ENGINE_LAB_TOKEN` | empty | generated | Required on `/v1/lab/*`; founders paste it into the lab. If it is not set, the API key guards the lab instead; the lab is open only when neither is set. |
 | `OUT_ENGINE_ENABLE_LAB` | `true` | `true` | `false` removes the lab endpoints and the need for a database. |
 | `OUT_ENGINE_LAB_DATABASE_URL` | the warehouse URL | from the Render database | Lab notes and experiments. `postgres://` and `postgresql://` URLs are accepted as they come. |
 | `OUT_ENGINE_DATABASE_URL` | `postgresql+psycopg://localhost/out_engine` | not set | The warehouse. Only the offline data pipeline uses it. |
