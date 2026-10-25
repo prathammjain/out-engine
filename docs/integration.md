@@ -23,6 +23,9 @@ whose turn it is) live in the backend. The backend asks the engine questions and
 
 - **Base URL:** `https://<your-engine>.onrender.com` in production, `http://127.0.0.1:8000` locally (no key needed
   locally unless you set one).
+- **Free hosting wakes up slowly:** on Render's free plan the engine sleeps after about 15 minutes without calls,
+  and the first call after that takes about a minute. Use a 90-second timeout, or call `GET /health` when a room is
+  created so the engine is awake by the time the draft starts.
 - **Auth:** every `/v1` call sends `Authorization: Bearer <OUT_ENGINE_API_KEY>`. A missing or wrong key gives `401`.
 - **Format:** JSON in, JSON out. Every room plays one format, `T20` or `ODI`, and passes it as `format`.
 - **Versioning:** paths start with `/v1`. Breaking changes would come as `/v2`. Every match result carries

@@ -61,7 +61,7 @@ or worse each player was than average, year by year. All of that is written into
 | Pre-2003 players | 438 players from the big-8 World Cup squads of 1975 to 1999, from curated career records |
 | Player cards | 36,032 in total. 16,228 are the "game cards" the draft uses: 8,071 person-years, each playable as T20 and as ODI, plus legend career cards |
 | Team-years the dice can land on | 408 (310 full-member, 98 associate), plus 8 big-8 legend teams |
-| Memory used by the running engine | about 450 MB |
+| Memory used by the running engine | about 450 MB (full), about 270 MB (lite, the free online version) |
 | Speed | about 2 ms per T20 match (9 ms when every ball is sent back) |
 | Realism check (calibration) | 19 of 19 measures within tolerance in both formats, e.g. average T20 first-innings total 173.5 simulated against 172.8 real |
 | Automated tests | 43 |
@@ -426,7 +426,11 @@ that year, leans on his ODIs (83). Each card stores its mix in `sample.own_forma
      the rest;
    - year and World Cup squads per format (`_preset_squads`) for the lab and for calibration.
 7. Write everything into `artifacts/profile_bundle.json.gz` (JSON, compressed with gzip), with a **version** made of
-   the date and a fingerprint of the content, e.g. `20261024-362ff37a`. Same content, same version.
+   the date and a fingerprint of the content, e.g. `20261024-362ff37a`.
+8. Write the **lite bundle**, `artifacts/profile_bundle_lite.json.gz` (`lite_bundle`): only the 16,228 game cards and
+   their squads. The cards are copied unchanged, so a lite engine plays exactly the same matches while using about
+   270 MB of memory instead of 450 MB. It is what runs online on Render's free plan; the lab-only parts (per-format
+   versions, World Cup and per-format collections, calibration) stay in the full bundle on the founders' laptops.
 
 The bundle also stores the engine's tables per format (base, settle, extras, resource curve, par wickets, dismissal
 mix, historical targets, rating scale) and the sources and licences.
@@ -769,6 +773,8 @@ serious sports simulators work, and it has three big advantages for a game:
   and safe to restart or copy.
 - **Stateless service.** Each request is answered from the request plus the in-memory catalog; nothing is remembered
   between requests (except lab notes). Several copies can run side by side.
+- **Two sizes, one code base.** The same image runs the lite bundle (game cards only, free hosting) or the full one
+  (everything, with the online lab). Only the setting `OUT_ENGINE_BUNDLE_PATH` differs.
 - **Versioned everything.** Engine code (`ENGINE_VERSION`), data (`bundle_version`), API (`/v1`). A stored match
   can always be traced to the exact code and data that produced it.
 
@@ -889,6 +895,7 @@ Before every commit: `uv run ruff check src tests migrations && uv run mypy src 
 
 | What you see | What it means | What to do |
 |---|---|---|
+| The first call after a quiet spell takes about a minute | The free plan put the service to sleep | Normal on the free plan; use a long timeout for the first call, or ping `/health` when a room opens |
 | Render shows the service "unhealthy" | `/health` does not answer: the app failed to start | Render logs. Usually the lab database (migrations) or memory. With `OUT_ENGINE_ENABLE_LAB=false` the engine starts without any database. |
 | Memory warnings or restarts | The plan is too small for ~450 MB of cards | Use a plan with at least 1 GB (Standard on Render) |
 | Game gets `401` | Key mismatch | Copy `OUT_ENGINE_API_KEY` from Render into the backend again |

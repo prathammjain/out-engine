@@ -214,14 +214,14 @@ Open `/lab/` on a running engine. It has five sections:
 
 ## Deployment
 
-The service is one Docker image (API + player data + Engine Lab) with no runtime dependency on the warehouse.
-`render.yaml` deploys it to Render with a small Postgres for lab notes; every push to `main` redeploys. GitHub
-Actions (`.github/workflows/ci.yml`) runs lint, type checks, tests, the dashboard build and a Docker build on every
-push.
+The service is one Docker image (API + player data + Engine Lab) with no runtime dependency on the warehouse. It
+runs in two sizes from the same code: **lite** loads only the 16,228 game cards (about 270 MB of memory, identical
+matches) and is what `render.yaml` deploys today on Render's free plan; **full** loads everything and adds the
+online lab (about 450 MB, paid plan later). Founders run the full engine and the lab on a laptop. GitHub Actions
+(`.github/workflows/ci.yml`) runs lint, type checks, tests, the dashboard build and a Docker build on every push.
 
 - **The game backend** sends `Authorization: Bearer <OUT_ENGINE_API_KEY>` on every `/v1` call.
-- **Founders** open `/lab/` and paste `OUT_ENGINE_LAB_TOKEN` once.
-- **Memory:** the engine holds every card in memory, about 450 MB, so give it at least 1 GB.
+- **Free plan:** the service sleeps after about 15 minutes idle; the first request after that takes about a minute.
 
 Step by step, every setting, data updates and scaling: [docs/deployment.md](docs/deployment.md).
 

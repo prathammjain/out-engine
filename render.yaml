@@ -1,12 +1,15 @@
-# Render Blueprint: the engine (Docker web service) plus a small Postgres for Engine Lab notes.
-# Deploy: Render dashboard → New → Blueprint → pick this GitHub repo. Details: docs/deployment.md.
+# Render Blueprint. Deploy: Render dashboard → New → Blueprint → pick this GitHub repo. Details: docs/deployment.md.
+#
+# Today: the free "lite" engine. It loads only the game cards (artifacts/profile_bundle_lite.json.gz, ~290 MB of
+# memory, under the free plan's 512 MB) and plays exactly the same matches as the full engine. The Engine Lab runs on
+# a founder's laptop instead. Free services sleep after ~15 minutes without requests; the next request wakes them
+# (about a minute).
 services:
   - type: web
     name: out-engine
     runtime: docker
     dockerfilePath: ./Dockerfile
-    # The engine holds ~450 MB of player data in memory, so Starter (512 MB) is too small.
-    plan: standard
+    plan: free
     # Keep the engine in the same region as the game backend that calls it.
     region: singapore
     healthCheckPath: /health
@@ -14,23 +17,29 @@ services:
     envVars:
       - key: OUT_ENGINE_API_KEY # the game backend sends this as "Authorization: Bearer <key>"
         generateValue: true
-      - key: OUT_ENGINE_LAB_TOKEN # founders paste this into the Engine Lab at /lab/
-        generateValue: true
-      - key: OUT_ENGINE_ENABLE_LAB
-        value: "true"
-      - key: OUT_ENGINE_LAB_DATABASE_URL
-        fromDatabase:
-          name: out-engine-lab-db
-          property: connectionString
+      - key: OUT_ENGINE_BUNDLE_PATH
+        value: /app/artifacts/profile_bundle_lite.json.gz
+      - key: OUT_ENGINE_ENABLE_LAB # no lab notes online, so no database is needed
+        value: "false"
       - key: OUT_ENGINE_CORS_ORIGINS # empty: browsers never call the engine directly
         value: ""
-      - key: OUT_ENGINE_MAX_BATCH_MATCHES
-        value: "2000"
+      - key: OUT_ENGINE_MAX_BATCH_MATCHES # the free plan has a small CPU share; batches are a lab tool
+        value: "200"
 
-databases:
-  - name: out-engine-lab-db
-    plan: basic-256mb
-    region: singapore
-    databaseName: out_engine_lab
-    user: out_engine
-    ipAllowList: [] # reachable only from Render services, not the internet
+# Later, the full engine with the online lab (paid): set `plan: standard`, OUT_ENGINE_BUNDLE_PATH to
+# /app/artifacts/profile_bundle.json.gz, OUT_ENGINE_ENABLE_LAB to "true", and add:
+#
+#      - key: OUT_ENGINE_LAB_TOKEN
+#        generateValue: true
+#      - key: OUT_ENGINE_LAB_DATABASE_URL
+#        fromDatabase:
+#          name: out-engine-lab-db
+#          property: connectionString
+#
+# databases:
+#   - name: out-engine-lab-db
+#     plan: basic-256mb
+#     region: singapore
+#     databaseName: out_engine_lab
+#     user: out_engine
+#     ipAllowList: []

@@ -4,7 +4,7 @@ from fastapi.testclient import TestClient
 import out_engine.lab.models  # noqa: F401
 from out_engine.api.app import create_app
 from out_engine.db import Base, create_db_engine, normalize_db_url
-from out_engine.settings import Settings
+from out_engine.settings import Settings, get_settings
 
 
 @pytest.fixture
@@ -227,3 +227,27 @@ def test_draft_validation(client):
     assert res.status_code == 422 and res.json()["error"]["code"] == "invalid_draft"
     res = client.post("/v1/draft/arrange", json={"players": []})
     assert res.status_code == 422
+
+
+def test_lite_bundle_plays_the_game_exactly_like_the_full_one(catalog, tmp_path):
+    from out_engine.catalog import Catalog
+
+    lite_path = get_settings().bundle_path.with_name("profile_bundle_lite.json.gz")
+    if not lite_path.exists():
+        pytest.skip("lite bundle not built")
+    lite = Catalog.from_path(lite_path)
+    assert lite.lite and lite.version == f"{catalog.version}-lite"
+    assert lite.team_years.keys() == catalog.team_years.keys()
+    for pid, card in lite.profiles.items():
+        assert card == catalog.profiles[pid]
+
+    settings = Settings(enable_lab=False, dashboard_dist=tmp_path, max_batch_matches=50)
+    full_c, lite_c = TestClient(create_app(settings, catalog)), TestClient(create_app(settings, lite))
+    a = full_c.get("/v1/team-years/west-indies-1983").json()["players"]
+    b = full_c.get("/v1/team-years/india-2024").json()["players"]
+    match = {"team_a": {"players": [p["id"] for p in a[:11]]}, "team_b": {"players": [p["id"] for p in b[:11]]}}
+    full_m = full_c.post("/v1/matches/simulate", json={"match": match, "seed": 5}).json()
+    lite_m = lite_c.post("/v1/matches/simulate", json={"match": match, "seed": 5}).json()
+    assert full_m["innings"] == lite_m["innings"] and full_m["result"] == lite_m["result"]
+    assert lite_c.get("/v1/meta").json()["lite"] is True
+    assert lite_c.post("/v1/calibration", json={"n": 20}).json()["error"]["code"] == "not_available"

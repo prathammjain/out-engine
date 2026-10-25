@@ -44,7 +44,9 @@ jobs:
       - run: docker build -t out-engine .
       - name: Start the image and check it answers
         run: |
-          docker run -d --name engine -p 8000:8000 -e OUT_ENGINE_ENABLE_LAB=false -e OUT_ENGINE_API_KEY=ci out-engine
+          docker run -d --name engine -p 8000:8000 -e OUT_ENGINE_ENABLE_LAB=false -e OUT_ENGINE_API_KEY=ci \
+            -e OUT_ENGINE_BUNDLE_PATH=/app/artifacts/profile_bundle_lite.json.gz out-engine
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:8000/health && break; sleep 1; done
           curl -sf -H "Authorization: Bearer ci" "http://127.0.0.1:8000/v1/team-years?kind=legends" > /dev/null
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/v1/meta)" = "401"
+          curl -sf -H "Authorization: Bearer ci" http://127.0.0.1:8000/v1/meta | grep -q '"lite":true'

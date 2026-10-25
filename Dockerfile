@@ -5,6 +5,7 @@
 #   docker build -t out-engine .
 #   docker run -p 8000:8000 -e OUT_ENGINE_API_KEY=... -e OUT_ENGINE_LAB_DATABASE_URL=postgresql://... out-engine
 #   docker run -p 8000:8000 -e OUT_ENGINE_API_KEY=... -e OUT_ENGINE_ENABLE_LAB=false out-engine   # engine only
+#   add -e OUT_ENGINE_BUNDLE_PATH=/app/artifacts/profile_bundle_lite.json.gz for the lite engine (~290 MB)
 
 FROM node:22-alpine AS dashboard
 WORKDIR /dashboard
@@ -22,7 +23,7 @@ RUN uv sync --frozen --no-dev --no-install-project
 COPY src ./src
 COPY alembic.ini ./
 COPY migrations ./migrations
-COPY artifacts/profile_bundle.json.gz ./artifacts/profile_bundle.json.gz
+COPY artifacts/profile_bundle.json.gz artifacts/profile_bundle_lite.json.gz ./artifacts/
 COPY --from=dashboard /dashboard/dist ./dashboard/dist
 RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH" \

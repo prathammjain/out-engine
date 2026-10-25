@@ -347,6 +347,25 @@ def _team_years(profiles: list[dict]) -> tuple[list[dict], list[dict]]:
     return [c for c in collections if c["teams"]], squads
 
 
+LITE_COLLECTIONS = ("team_year", "all_time", "legends")
+
+
+def lite_bundle(body: dict) -> dict:
+    """The bundle the free "lite" deployment loads: only the game cards (team-years and legend records) and their
+    squads, about a third of the memory. Cards are identical to the full bundle's, so matches are too; what is left
+    out serves only the Engine Lab (per-format versions, World Cup and per-format year collections, calibration)."""
+    profiles = [p for p in body["profiles"] if is_game_card(p)]
+    ids = {p["id"] for p in profiles}
+    return {
+        **body,
+        "lite": True,
+        "bundle_version": f"{body['bundle_version']}-lite",
+        "profiles": profiles,
+        "squads": [s for s in body["squads"] if all(pid in ids for pid in s["squad"])],
+        "snapshots": [c for c in body["snapshots"] if c["kind"] in LITE_COLLECTIONS],
+    }
+
+
 def build_bundle(session: Session, bundle_path: Path, curation_dir: Path) -> dict:
     settings = get_settings()
     bowler_types = infer_bowler_types(session, curation_dir)
@@ -454,10 +473,17 @@ def build_bundle(session: Session, bundle_path: Path, curation_dir: Path) -> dic
     bundle_path.parent.mkdir(parents=True, exist_ok=True)
     with gzip.open(bundle_path, "wt", encoding="utf-8") as fh:
         json.dump(body, fh, separators=(",", ":"), default=float)
+    lite_path = bundle_path.with_name(bundle_path.name.replace(".json.gz", "_lite.json.gz"))
+    lite = lite_bundle(body)
+    with gzip.open(lite_path, "wt", encoding="utf-8") as fh:
+        json.dump(lite, fh, separators=(",", ":"), default=float)
     return {
         "bundle_version": version,
         "path": str(bundle_path),
         "bytes": bundle_path.stat().st_size,
+        "lite_path": str(lite_path),
+        "lite_bytes": lite_path.stat().st_size,
+        "lite_profiles": len(lite["profiles"]),
         "collections": len(body["snapshots"]),
         "profiles": len(profiles),
         "native_versions": {fmt: len(versions[fmt]) for fmt in FORMATS},

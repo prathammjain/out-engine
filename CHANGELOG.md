@@ -3,6 +3,18 @@
 Versions of the service (`pyproject.toml`). The simulation code has its own version (`ENGINE_VERSION`, in every
 match response) and the player data has a bundle version (date + content hash).
 
+## 0.3.0 (2026-10-25)
+
+Out Engine Lite: free hosting with identical matches.
+
+- `build-bundle` also writes `artifacts/profile_bundle_lite.json.gz`: only the 16,228 game cards (3.5 MB). An
+  engine loading it uses about 270 MB of memory (peak 290 MB under load) instead of 450 MB and plays exactly the
+  same matches (tested). Calibration and lab-only collections are unavailable in lite; `/v1/meta` reports `lite`.
+- `render.yaml` now deploys the lite engine on Render's free plan with the online lab off; the full, paid setup is
+  kept in the file, commented, for later.
+- pandas is loaded only when calibration runs (35 MB less memory).
+- The lab gate fails closed: without a lab token, the API key protects the lab.
+
 ## 0.2.0 (2026-10-25)
 
 Game-ready release: the dice-and-draft gameplay, pre-2003 teams, and deployment.

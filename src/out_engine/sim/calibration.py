@@ -5,7 +5,6 @@ import random
 import time
 from typing import Literal, cast
 
-from out_engine.pipeline.frames import REFERENCE_TEAMS
 from out_engine.sim.batch import BatchStats
 from out_engine.sim.engine import Engine
 from out_engine.sim.model import OutcomeModel
@@ -49,6 +48,8 @@ def _status(metric: str, sim: float, hist: float) -> tuple[float, str]:
 def run_calibration(
     engine: Engine, fmt: Literal["T20", "ODI"], params: EngineParams, n: int, seed: int | None = None
 ) -> dict:
+    from out_engine.pipeline.frames import REFERENCE_TEAMS  # imported here: pulls in pandas (~35 MB)
+
     seed = seed if seed is not None else random.SystemRandom().randrange(2**31)
     rng = random.Random(seed)
     squads = [

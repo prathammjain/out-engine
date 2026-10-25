@@ -69,6 +69,7 @@ def meta(request: Request, catalog: CatalogDep) -> dict:
         "lab_enabled": request.app.state.settings.enable_lab,
         "lab_auth_required": bool(request.app.state.settings.lab_token or request.app.state.settings.api_key),
         "limits": {"max_batch_matches": request.app.state.settings.max_batch_matches},
+        "lite": catalog.lite,
     }
 
 
@@ -198,4 +199,8 @@ def calibration(body: CalibrationRequest, request: Request, engine: EngineDep) -
         raise ApiError(422, "too_many_matches", f"n must be <= {limit}", [{"field": "n", "message": f"max {limit}"}])
     if body.format not in engine.catalog.formats:
         raise HTTPException(404)
+    if engine.catalog.lite:
+        raise ApiError(
+            404, "not_available", "calibration needs the full bundle; the lite deployment has game cards only"
+        )
     return run_calibration(engine, body.format, body.params, body.n, body.seed)

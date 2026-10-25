@@ -59,6 +59,7 @@ class Catalog:
     def __init__(self, bundle: dict):
         self.bundle = bundle
         self.version: str = bundle["bundle_version"]
+        self.lite: bool = bundle.get("lite", False)  # game cards only (see pipeline/bundle.lite_bundle)
         self.formats: dict = bundle["formats"]
         self.snapshots: list[dict] = bundle["snapshots"]
         self.snapshots_by_id = {s["id"]: s for s in self.snapshots}
