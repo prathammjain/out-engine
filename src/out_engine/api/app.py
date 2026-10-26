@@ -12,6 +12,7 @@ from pathlib import Path
 import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -61,6 +62,9 @@ def create_app(settings: Settings | None = None, catalog: Catalog | None = None)
         description="Ball-by-ball cricket simulation engine with historical player profiles. "
         "Data: Cricsheet (ODC-BY 1.0).",
         lifespan=_lifespan,
+        docs_url="/docs" if settings.docs_enabled else None,
+        redoc_url="/redoc" if settings.docs_enabled else None,
+        openapi_url="/openapi.json" if settings.docs_enabled else None,
     )
     app.state.settings = settings
     app.state.catalog = catalog
@@ -68,6 +72,17 @@ def create_app(settings: Settings | None = None, catalog: Catalog | None = None)
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
     if origins:
         app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
+
+    @app.middleware("http")
+    async def _security_headers(request, call_next):  # browsers: no MIME sniffing, no framing, no referrer leaks
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        return response
+
+    # Compress answers over 1 KB: a ball-by-ball T20 shrinks from ~100 KB to ~15 KB on the wire.
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
     install_error_handlers(app)
 
     @app.get("/health", tags=["meta"])

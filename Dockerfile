@@ -29,6 +29,9 @@ RUN uv sync --frozen --no-dev
 ENV PATH="/app/.venv/bin:$PATH" \
     OUT_ENGINE_BUNDLE_PATH=/app/artifacts/profile_bundle.json.gz \
     OUT_ENGINE_DASHBOARD_DIST=/app/dashboard/dist
+# Run as an unprivileged user: a bug in the service cannot write to the image or act as root.
+RUN useradd --system --uid 10001 --no-create-home engine
+USER engine
 EXPOSE 8000
 HEALTHCHECK CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"
 # With the lab on, apply its table migrations first (idempotent). Then serve on $PORT (set by hosts like Render).

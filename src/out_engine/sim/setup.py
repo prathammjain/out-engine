@@ -11,7 +11,7 @@ class TeamSetup(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str | None = Field(None, max_length=60, description="Display name; defaults to the players' team")
-    players: list[str] = Field(..., description="Exactly 11 profile ids, in batting order")
+    players: list[str] = Field(..., max_length=20, description="Exactly 11 profile ids, in batting order")
     keeper: str | None = Field(None, description="Profile id of the wicketkeeper (defaults to a recognised keeper)")
 
 

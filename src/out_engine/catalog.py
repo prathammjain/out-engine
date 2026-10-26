@@ -13,11 +13,12 @@ Vocabulary
 """
 
 import gzip
-import json
 import re
 from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
+
+import orjson
 
 from out_engine.draft import draft_slot
 
@@ -40,12 +41,15 @@ def _names(p: dict) -> list[str]:
     return [n for n in [p["name"], p.get("full_name"), *p.get("aliases", [])] if n]
 
 
-def _name_matches(tokens: list[str], name: str) -> bool:
+def _split_name(name: str) -> tuple[list[str], list[str]]:
+    words = [w for w in _WORD.split(name) if w]
+    return words, [w.lower() for w in words]
+
+
+def _name_matches(tokens: list[str], words: list[str], lower: list[str]) -> bool:
     """Every query word must match the start of a name word, or (for full first names) an
     initial in an initials word ("virat" matches "V" in "V Kohli"); at least one must be a real
     word match so that "v" alone does not match every initial."""
-    words = [w for w in _WORD.split(name) if w]
-    lower = [w.lower() for w in words]
     word_hit = False
     for t in tokens:
         if any(w.startswith(t) for w in lower):
@@ -69,6 +73,8 @@ class Catalog:
         for p in self.profiles.values():  # game-facing labels, derived here so old bundles get them too
             p["draft_slot"] = draft_slot(p)
             p["batting_position"] = round(p["sim"]["batting_position"], 1)
+        # Name search index: every card's names split into words once, not on every search.
+        self._search_names = {pid: [_split_name(n) for n in _names(p)] for pid, p in self.profiles.items()}
         self.squads: list[dict] = bundle["squads"]
         self.versions_of: dict[str, list[str]] = defaultdict(list)
         for p in self.profiles.values():
@@ -103,8 +109,8 @@ class Catalog:
     @classmethod
     def from_path(cls, path: Path) -> "Catalog":
         opener = gzip.open if path.suffix == ".gz" else open
-        with opener(path, "rt", encoding="utf-8") as fh:
-            return cls(json.load(fh))
+        with opener(path, "rb") as fh:
+            return cls(orjson.loads(fh.read()))  # orjson: ~2x faster start-up than json
 
     def collections(self, format: str | None = None) -> list[dict]:
         """All collections, playable in either format; native ones first for the given format."""
@@ -150,7 +156,7 @@ class Catalog:
             items = [p for p in items if p["snapshot_id"].startswith(GAME_PREFIXES)]
         if q:
             tokens = [t for t in _WORD.split(q.lower().strip()) if t]
-            items = [p for p in items if any(_name_matches(tokens, n) for n in _names(p))]
+            items = [p for p in items if any(_name_matches(tokens, *n) for n in self._search_names[p["id"]])]
         key = {
             "overall": lambda p: -p["ratings"]["overall"],
             "batting": lambda p: -p["ratings"]["batting"],

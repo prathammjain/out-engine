@@ -467,7 +467,8 @@ def build_bundle(session: Session, bundle_path: Path, curation_dir: Path) -> dic
             "legends": legend_report,
         },
     }
-    payload = json.dumps(body, separators=(",", ":"), sort_keys=True, default=float).encode()
+    # allow_nan=False: a NaN or infinity anywhere fails the build instead of shipping a broken card.
+    payload = json.dumps(body, separators=(",", ":"), sort_keys=True, default=float, allow_nan=False).encode()
     version = f"{datetime.now(UTC):%Y%m%d}-{hashlib.sha256(payload).hexdigest()[:8]}"
     body["bundle_version"] = version
     bundle_path.parent.mkdir(parents=True, exist_ok=True)

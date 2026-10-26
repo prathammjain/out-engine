@@ -8,12 +8,12 @@ Rooms, turns, dice, re-rolls and timers belong to the game backend. The engine a
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from out_engine.api.auth import require_api_key
 from out_engine.api.errors import ApiError
-from out_engine.api.routes import CatalogDep, _card
+from out_engine.api.routes import CatalogDep, _card, fast_json
 from out_engine.api.schemas import PlayerCard
 from out_engine.draft import arrange, auto_pick
 
@@ -48,8 +48,8 @@ def team_years(
     team: str | None = Query(None, description="Only this team (a 'same team, different year' re-roll)"),
     kind: Literal["year", "legends"] | None = Query(None, description="'legends' for the legend roll"),
     tier: Literal["full", "associate"] | None = None,
-    exclude_players: str | None = Query(None, description=EXCLUDE_HELP),
-) -> list[dict]:
+    exclude_players: str | None = Query(None, max_length=5000, description=EXCLUDE_HELP),
+) -> Response:
     """`strength` is the average rating of the best XI that team-year could field on its own;
     `available` counts players not yet drafted in the room."""
     excluded = _excluded(exclude_players)
@@ -61,7 +61,7 @@ def team_years(
         if (kind and ty["kind"] != kind) or (tier and ty["tier"] != tier):
             continue
         out.append(_summary(ty, squad, catalog.profiles, excluded))
-    return sorted(out, key=lambda t: (t["team"], t["kind"] != "legends", -(t["year"] or 0)))
+    return fast_json(sorted(out, key=lambda t: (t["team"], t["kind"] != "legends", -(t["year"] or 0))))
 
 
 @router.get("/team-years/{team_year_id}", summary="A team-year's players: the pool a user drafts one from")
@@ -69,8 +69,8 @@ def team_year(
     team_year_id: str,
     catalog: CatalogDep,
     format: Format = "T20",
-    exclude_players: str | None = Query(None, description=EXCLUDE_HELP),
-) -> dict:
+    exclude_players: str | None = Query(None, max_length=5000, description=EXCLUDE_HELP),
+) -> Response:
     ty = catalog.team_years.get(team_year_id)
     if ty is None or format not in ty["squads"]:
         raise ApiError(404, "not_found", f"unknown team-year {team_year_id!r}")
@@ -80,7 +80,7 @@ def team_year(
         {**_card(catalog.profiles[pid]), "available": catalog.profiles[pid]["player_id"] not in excluded}
         for pid in squad["squad"]
     ]
-    return {**_summary(ty, squad, catalog.profiles, excluded), "format": format, "players": players}
+    return fast_json({**_summary(ty, squad, catalog.profiles, excluded), "format": format, "players": players})
 
 
 class AutoPickRequest(BaseModel):
@@ -88,7 +88,7 @@ class AutoPickRequest(BaseModel):
 
     format: Format = "T20"
     team: list[str] = Field(default_factory=list, max_length=10, description="Profile ids drafted so far")
-    options: list[str] = Field(..., min_length=1, description="Profile ids the AI may choose from")
+    options: list[str] = Field(..., min_length=1, max_length=100, description="Profile ids the AI may choose from")
 
 
 class AutoPickResponse(BaseModel):

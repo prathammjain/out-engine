@@ -2,7 +2,8 @@
 
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+import orjson
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 
 from out_engine import ENGINE_VERSION, __version__
 from out_engine.api.auth import require_api_key
@@ -33,6 +34,11 @@ EngineDep = Annotated[Engine, Depends(get_engine)]
 
 def _card(p: dict) -> dict:
     return {k: p[k] for k in PlayerCard.model_fields}
+
+
+def fast_json(content: object) -> Response:
+    """Large answers skip FastAPI's generic encoder: orjson writes them several times faster."""
+    return Response(orjson.dumps(content), media_type="application/json")
 
 
 @router.get("/meta", summary="Engine, data and parameter metadata")
@@ -81,7 +87,7 @@ def snapshots(catalog: CatalogDep, format: Literal["T20", "ODI"] | None = None) 
 
 
 @router.get("/snapshots/{snapshot_id}/squads", summary="Preset XIs in a collection, for one playing format")
-def squads(snapshot_id: str, catalog: CatalogDep, format: Literal["T20", "ODI"] | None = None) -> list[dict]:
+def squads(snapshot_id: str, catalog: CatalogDep, format: Literal["T20", "ODI"] | None = None) -> Response:
     coll = catalog.snapshots_by_id.get(snapshot_id)
     if coll is None:
         raise ApiError(404, "not_found", f"unknown collection {snapshot_id!r}")
@@ -101,7 +107,7 @@ def squads(snapshot_id: str, catalog: CatalogDep, format: Literal["T20", "ODI"] 
                 "average_overall": round(sum(c["ratings"]["overall"] for c in xi) / len(xi), 1),
             }
         )
-    return sorted(out, key=lambda s: -s["average_overall"])
+    return fast_json(sorted(out, key=lambda s: -s["average_overall"]))
 
 
 @router.get("/players", response_model=PlayerList, summary="Search player profiles")
@@ -116,7 +122,9 @@ def players(
     peak_only: bool = Query(False, description="Only each player's best version"),
     origin: Literal["cricsheet", "curated"] | None = None,
     exclude_players: str | None = Query(
-        None, description="Comma-separated player_ids already taken in the room; all their versions are hidden"
+        None,
+        max_length=5000,
+        description="Comma-separated player_ids already taken in the room; all their versions are hidden",
     ),
     game_cards: bool = Query(
         False, description="Only the cards the game drafts: team-years ('India 2018') and legend records"
@@ -143,7 +151,7 @@ def players(
 
 
 @router.get("/players/{profile_id}", summary="Full player profile (observed stats, skills, ratings, provenance)")
-def player(profile_id: str, catalog: CatalogDep) -> dict:
+def player(profile_id: str, catalog: CatalogDep) -> Response:
     p = catalog.profiles.get(profile_id)
     if p is None:
         raise ApiError(404, "not_found", f"unknown profile {profile_id!r}")
@@ -161,25 +169,27 @@ def player(profile_id: str, catalog: CatalogDep) -> dict:
                 "is_peak": o["is_peak"],
             }
         )
-    return {**p, "other_versions": sorted(versions, key=lambda v: (v["format"], v["snapshot_id"]))}
+    return fast_json({**p, "other_versions": sorted(versions, key=lambda v: (v["format"], v["snapshot_id"]))})
 
 
 @router.post("/matches/simulate", summary="Simulate one match ball by ball")
-def simulate(body: SimulateRequest, engine: EngineDep) -> dict:
+def simulate(body: SimulateRequest, engine: EngineDep) -> Response:
     try:
-        return engine.simulate(
-            body.match,
-            body.params,
-            seed=body.seed,
-            record_deliveries=body.include_deliveries or body.debug,
-            debug=body.debug,
+        return fast_json(
+            engine.simulate(
+                body.match,
+                body.params,
+                seed=body.seed,
+                record_deliveries=body.include_deliveries or body.debug,
+                debug=body.debug,
+            )
         )
     except SetupError as exc:
         raise ApiError(422, "invalid_match", "match setup is invalid", exc.issues) from exc
 
 
 @router.post("/matches/batch", summary="Simulate many matches and aggregate the results")
-def batch(body: BatchRequest, request: Request, engine: EngineDep) -> dict:
+def batch(body: BatchRequest, request: Request, engine: EngineDep) -> Response:
     limit = request.app.state.settings.max_batch_matches
     if body.n > limit:
         raise ApiError(422, "too_many_matches", f"n must be <= {limit}", [{"field": "n", "message": f"max {limit}"}])
@@ -189,11 +199,11 @@ def batch(body: BatchRequest, request: Request, engine: EngineDep) -> dict:
         raise ApiError(422, "invalid_match", "match setup is invalid", exc.issues) from exc
     out = run_batch(engine, body.match, body.params, body.n, body.seed)
     out["team_names"] = {"a": body.match.team_a.name, "b": body.match.team_b.name}
-    return out
+    return fast_json(out)
 
 
 @router.post("/calibration", summary="Compare simulated aggregates with real matches")
-def calibration(body: CalibrationRequest, request: Request, engine: EngineDep) -> dict:
+def calibration(body: CalibrationRequest, request: Request, engine: EngineDep) -> Response:
     limit = request.app.state.settings.max_batch_matches
     if body.n > limit:
         raise ApiError(422, "too_many_matches", f"n must be <= {limit}", [{"field": "n", "message": f"max {limit}"}])
@@ -203,4 +213,4 @@ def calibration(body: CalibrationRequest, request: Request, engine: EngineDep) -
         raise ApiError(
             404, "not_available", "calibration needs the full bundle; the lite deployment has game cards only"
         )
-    return run_calibration(engine, body.format, body.params, body.n, body.seed)
+    return fast_json(run_calibration(engine, body.format, body.params, body.n, body.seed))

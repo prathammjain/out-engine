@@ -27,6 +27,8 @@ services:
         value: "200"
       - key: OUT_ENGINE_KEEP_AWAKE # the engine pings its own /health every 10 minutes, so it never sleeps
         value: "true"
+      - key: OUT_ENGINE_DOCS_ENABLED # no public /docs or /openapi.json; the schema is in artifacts/openapi.json
+        value: "false"
 
 # Later, the full engine with the online lab (paid): set `plan: standard`, OUT_ENGINE_BUNDLE_PATH to
 # /app/artifacts/profile_bundle.json.gz, OUT_ENGINE_ENABLE_LAB to "true", and add:

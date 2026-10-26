@@ -26,6 +26,8 @@ whose turn it is) live in the backend. The backend asks the engine questions and
 - **Free hosting:** the engine keeps itself awake on Render's free plan by pinging itself every 10 minutes. If it
   ever does sleep (after a restart), the first call takes about a minute, so use a 90-second timeout.
 - **Auth:** every `/v1` call sends `Authorization: Bearer <OUT_ENGINE_API_KEY>`. A missing or wrong key gives `401`.
+- **Compression:** send `Accept-Encoding: gzip` (most HTTP clients, including `fetch` and `httpx`, do it and unzip
+  automatically). A ball-by-ball T20 is about 8 KB compressed instead of 96 KB.
 - **Format:** JSON in, JSON out. Every room plays one format, `T20` or `ODI`, and passes it as `format`.
 - **Versioning:** paths start with `/v1`. Breaking changes would come as `/v2`. Every match result carries
   `engine_version` (the simulation code) and `bundle_version` (the player data).

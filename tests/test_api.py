@@ -270,3 +270,18 @@ def test_every_card_has_a_draft_slot(client, catalog):
     assert by["Virat Kohli"]["draft_slot"] == "BAT"
     assert by["Jasprit Bumrah"]["draft_slot"] == "PACE"
     assert any(p["draft_slot"] == "WK" for p in pool) and any(p["draft_slot"] == "SPIN" for p in pool)
+
+
+def test_hardening_headers_compression_docs_and_limits(catalog, tmp_path):
+    open_app = TestClient(create_app(Settings(enable_lab=False, dashboard_dist=tmp_path), catalog))
+    r = open_app.get("/v1/team-years", headers={"Accept-Encoding": "gzip"})
+    assert r.headers["content-encoding"] == "gzip" and r.headers["x-content-type-options"] == "nosniff"
+    assert r.headers["x-frame-options"] == "DENY" and len(r.json()) > 400
+    assert open_app.get("/docs").status_code == 200
+
+    locked = TestClient(create_app(Settings(enable_lab=False, docs_enabled=False, dashboard_dist=tmp_path), catalog))
+    assert locked.get("/docs").status_code == 404 and locked.get("/openapi.json").status_code == 404
+
+    too_many = {"match": {"team_a": {"players": ["x"] * 500}, "team_b": {"players": []}}}
+    assert open_app.post("/v1/matches/simulate", json=too_many).status_code == 422
+    assert open_app.get("/v1/team-years", params={"exclude_players": "x" * 6000}).status_code == 422

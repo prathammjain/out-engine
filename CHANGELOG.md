@@ -3,6 +3,20 @@
 Versions of the service (`pyproject.toml`). The simulation code has its own version (`ENGINE_VERSION`, in every
 match response) and the player data has a bundle version (date + content hash).
 
+## 0.5.0 (2026-10-26)
+
+Speed and security.
+
+- **Faster:** answers over 1 KB are gzip-compressed (a ball-by-ball T20: 96 KB → 8 KB); big answers are written
+  with orjson; the bundle is read with orjson; player name search uses an index built at start-up; pandas is no
+  longer loaded by the running service. Measured on the lite server: a ball-by-ball T20 request 9.1 → 3.8 ms,
+  memory 270 → 233 MB.
+- **Safer:** request size caps; `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` headers;
+  `OUT_ENGINE_DOCS_ENABLED` (off on Render); the Docker image runs as an unprivileged user; Vite updated to 5.4.21.
+  Python dependencies: no known vulnerabilities (pip-audit).
+- **Fixed:** Dav Whatmore's 1979 card had NaN ratios (his source years were reversed). Years are now sorted, an
+  invalid classic profile stops the build, and the bundle is written with `allow_nan=False`.
+
 ## 0.4.0 (2026-10-26)
 
 From the backend integration review.

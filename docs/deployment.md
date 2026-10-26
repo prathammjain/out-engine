@@ -77,10 +77,16 @@ All settings are environment variables. Defaults suit local development; see `.e
 | `OUT_ENGINE_MAX_BATCH_MATCHES` | `2000` | `200` (lite) | Largest batch or calibration run accepted. |
 | `OUT_ENGINE_BUNDLE_PATH` | `artifacts/profile_bundle.json.gz` | the lite bundle | Which player data to load: full or lite. |
 | `OUT_ENGINE_KEEP_AWAKE` | `false` | `true` | Ping our own public `/health` every 10 minutes so the free plan never sleeps |
+| `OUT_ENGINE_DOCS_ENABLED` | `true` | `false` | Interactive docs at `/docs` and the schema at `/openapi.json`. Off online; the schema is in `artifacts/openapi.json`. |
 | `PORT` | `8000` | set by Render | The port the container listens on. |
 
-`/health`, `/docs` (interactive API documentation) and the lab's page files stay open without a key; they contain no
-player data. Everything under `/v1` needs the key once one is set.
+`/health` and the lab's page files stay open without a key; they contain no player data. Everything under `/v1`
+needs the key once one is set. Online, `/docs` and `/openapi.json` are switched off (`OUT_ENGINE_DOCS_ENABLED`).
+
+**Other protections, always on:** request sizes are capped (teams of at most 20 ids, 100 auto-pick options, 5,000
+characters of `exclude_players`), every answer carries `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`
+and `Referrer-Policy: no-referrer`, keys are compared in constant time, and the container runs as an unprivileged
+user. The player files are checked at build time: a NaN or infinity anywhere stops the build.
 
 ## Updating the player data
 

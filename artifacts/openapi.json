@@ -3,7 +3,7 @@
   "info": {
     "title": "Out Engine API",
     "description": "Ball-by-ball cricket simulation engine with historical player profiles. Data: Cricsheet (ODC-BY 1.0).",
-    "version": "0.4.0"
+    "version": "0.5.0"
   },
   "paths": {
     "/health": {
@@ -214,14 +214,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true
-                  },
-                  "title": "Response Squads V1 Snapshots  Snapshot Id  Squads Get"
-                }
+                "schema": {}
               }
             }
           },
@@ -391,7 +384,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 5000
                 },
                 {
                   "type": "null"
@@ -517,11 +511,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Player V1 Players  Profile Id  Get"
-                }
+                "schema": {}
               }
             }
           },
@@ -578,11 +568,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Simulate V1 Matches Simulate Post"
-                }
+                "schema": {}
               }
             }
           },
@@ -639,11 +625,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Batch V1 Matches Batch Post"
-                }
+                "schema": {}
               }
             }
           },
@@ -700,11 +682,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Calibration V1 Calibration Post"
-                }
+                "schema": {}
               }
             }
           },
@@ -811,7 +789,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 5000
                 },
                 {
                   "type": "null"
@@ -844,14 +823,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "additionalProperties": true
-                  },
-                  "title": "Response Team Years V1 Team Years Get"
-                }
+                "schema": {}
               }
             }
           },
@@ -906,7 +878,8 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string"
+                  "type": "string",
+                  "maxLength": 5000
                 },
                 {
                   "type": "null"
@@ -939,11 +912,7 @@
             "description": "Successful Response",
             "content": {
               "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true,
-                  "title": "Response Team Year V1 Team Years  Team Year Id  Get"
-                }
+                "schema": {}
               }
             }
           },
@@ -1756,6 +1725,7 @@
               "type": "string"
             },
             "type": "array",
+            "maxItems": 100,
             "minItems": 1,
             "title": "Options",
             "description": "Profile ids the AI may choose from"
@@ -2676,6 +2646,7 @@
               "type": "string"
             },
             "type": "array",
+            "maxItems": 20,
             "title": "Players",
             "description": "Exactly 11 profile ids, in batting order"
           },

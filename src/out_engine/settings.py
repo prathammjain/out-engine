@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     enable_lab: bool = True
     # Ping our own public URL every 10 minutes so a free-plan host (Render) never sleeps. Needs RENDER_EXTERNAL_URL.
     keep_awake: bool = False
+    # Interactive API docs at /docs and the schema at /openapi.json. Turn off on public deployments.
+    docs_enabled: bool = True
     # Optional shared secret for the lab endpoints (send as "Authorization: Bearer <token>").
     # Leave empty for local use; set it whenever the service is reachable by others.
     lab_token: str = ""

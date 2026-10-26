@@ -179,7 +179,7 @@ def build_legends(
                 EraTable(fmt, t["era"], curated_era),
             )
         bat_coef, bowl_coef, era_table = shapes[fmt]
-        y0, y1 = int(row["from_year"]), int(row["to_year"])
+        y0, y1 = sorted((int(row["from_year"]), int(row["to_year"])))  # sources sometimes swap them
         version = (row.get("version") or "career").strip().lower()
         era, sources = era_table.span(y0, y1)
         pos = float(row["batting_position"])
@@ -212,6 +212,8 @@ def build_legends(
         else:
             bowl_sr, balls_per_match, bowl_group = None, 0.0, "none"
             r_bowl = np.array(t["bowl_priors"]["full/none"])
+        if not (np.isfinite(r_bat).all() and np.isfinite(r_bowl).all()):
+            raise ValueError(f"classic_players.csv: {row['key']} gives an invalid profile; check its figures and years")
         btype = (row.get("bowling_type") or "").strip() or None
         # Phase usage: average of native frontline bowlers of the same type.
         same_type = [

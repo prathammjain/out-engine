@@ -629,7 +629,7 @@ interactive documentation automatically at `/docs`. **Uvicorn** is the web serve
 When `OUT_ENGINE_KEEP_AWAKE` is on, `_keep_awake` calls the service's own public `/health` every 10 minutes, so
 Render's free plan never puts it to sleep.
 
-`create_app` builds the service: it loads settings and the catalog, creates the `Engine`, adds CORS rules (which
+`create_app` builds the service (and compresses every answer over 1 KB with gzip): it loads settings and the catalog, creates the `Engine`, adds CORS rules (which
 websites may call it from a browser), installs the uniform error format, mounts the routers (`routes`, `game`, and
 `lab` if enabled), adds `/health`, and serves the built dashboard at `/lab/`.
 
@@ -642,7 +642,10 @@ websites may call it from a browser), installs the uniform error format, mounts 
 - `require_token` (in `lab.py`): the `/v1/lab/*` endpoints need the lab token, or the API key if no lab token is set.
   They are open only when neither secret is set (local development). This "fail closed" rule means forgetting the
   lab token never leaves the lab notes open on a deployed engine.
-- `/health`, `/docs` and the dashboard's files stay open; they contain no player data.
+- `/health` and the dashboard's files stay open; they contain no player data. `/docs` and `/openapi.json` can be
+  switched off (`OUT_ENGINE_DOCS_ENABLED=false`), as they are online.
+- Always on: request size caps, browser safety headers (`nosniff`, no framing, no referrer), and a container that
+  runs as an unprivileged user.
 
 ### 4.4 Errors (`api/errors.py`)
 
