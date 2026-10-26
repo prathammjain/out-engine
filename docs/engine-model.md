@@ -59,7 +59,10 @@ simulation, and it is cheap: about 1.4 ms for a whole T20 match in plain Python.
       - A new batter always takes strike after a dismissal.
       - A no-ball makes the next legal ball a free hit.
    8. **Stop** at 10 wickets, at the end of the overs, or as soon as the chase reaches its target.
-5. **Result.** Margin in runs or wickets (with balls left), or a tie. The player of the match is the highest scorer of
+5. **Result.** Margin in runs or wickets (with balls left). A tie is settled by ICC super overs: three batters a
+   side (two wickets end it), the side that batted second bats first, best bowler bowls, batters attack every ball,
+   in the match's last-over conditions; repeated (order swapped, earlier-dismissed batters and the previous bowler
+   excluded) up to five times. `super_over: false` keeps a plain tie. The player of the match is the highest scorer of
    `runs + 20 × wickets` (25 in ODIs) on the winning side.
 
 Every delivery is emitted as a structured event. With `debug: true` the event also carries the sampled probabilities,

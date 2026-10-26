@@ -14,7 +14,15 @@ from dataclasses import dataclass, field
 from out_engine import ENGINE_VERSION
 from out_engine.catalog import Catalog
 from out_engine.sim.captain import Captain
-from out_engine.sim.constants import FREE_HIT_Z, INTENTS, KEEPER_CATCH_SHARE, POTM_WICKET_VALUE
+from out_engine.sim.constants import (
+    FREE_HIT_Z,
+    INTENTS,
+    KEEPER_CATCH_SHARE,
+    MAX_SUPER_OVERS,
+    POTM_WICKET_VALUE,
+    SUPER_OVER_BATTERS,
+    SUPER_OVER_Z,
+)
 from out_engine.sim.model import OutcomeModel, SimPlayer, build_player, sample, sample_dict
 from out_engine.sim.outcomes import BAT_RUNS, BYES, LEGAL_OUTCOMES, RUN_OUT, SIX, WICKET
 from out_engine.sim.params import EngineParams
@@ -153,7 +161,10 @@ class Engine:
         inn1 = self._innings(rng, model, rules, tables, params, first, second, None, record_deliveries, debug, 1)
         target = inn1.summary["runs"] + 1
         inn2 = self._innings(rng, model, rules, tables, params, second, first, target, record_deliveries, debug, 2)
-        result = self._result(rules, first, second, inn1, inn2)
+        super_overs: list[list[InningsResult]] = []
+        if inn1.summary["runs"] == inn2.summary["runs"] and setup.super_over:
+            super_overs = self._super_overs(rng, model, rules, tables, params, first, second, record_deliveries, debug)
+        result = self._result(rules, first, second, inn1, inn2, super_overs)
         return {
             "engine_version": ENGINE_VERSION,
             "bundle_version": self.catalog.version,
@@ -165,6 +176,7 @@ class Engine:
             "teams": [self._team_summary(t) for t in teams],
             "toss": {"winner": tw.name, "winner_key": tw.key, "decision": decision},
             "innings": [inn1.summary, inn2.summary],
+            "super_overs": [[inn.summary for inn in pair] for pair in super_overs],
             "result": result,
             "player_of_match": self._player_of_match(setup.format, teams, [inn1, inn2], result),
         }
@@ -251,12 +263,19 @@ class Engine:
         record: bool,
         debug: bool,
         number: int,
+        order: list[SimPlayer] | None = None,
+        bowlers: list[SimPlayer] | None = None,
+        context_over: int | None = None,
+        fixed_z: float | None = None,
     ) -> InningsResult:
+        """One innings. A super over passes its three batters (`order`), its bowler, the match over whose
+        conditions it is played in (`context_over`) and a fixed all-out-attack intent (`fixed_z`)."""
         extras_dist = tables["extras"]
-        order = batting.players
+        order = order or batting.players
+        all_out = len(order) - 1  # 10 wickets, or 2 in a super over
         bat_cards = {p.profile_id: BatCard(order=i) for i, p in enumerate(order)}
         bowl_cards: dict[str, BowlCard] = {}
-        captain = Captain(bowling.players, rules, rng, params.captain_temperature)
+        captain = Captain(bowlers or bowling.players, rules, rng, params.captain_temperature)
         striker, non_striker = order[0], order[1]
         bat_cards[striker.profile_id].batted = True
         bat_cards[non_striker.profile_id].batted = True
@@ -278,15 +297,21 @@ class Engine:
             bowler = captain.choose(over, last_bowler)
             bc = bowl_cards.setdefault(bowler.profile_id, BowlCard())
             phase = phases[rules.phase(over)]
+            ctx = over if context_over is None else context_over  # the over whose base rates apply
             legal_in_over = seq = over_runs = over_conceded = over_wickets = 0
             while legal_in_over < balls_per_over:
                 seq += 1
                 card = bat_cards[striker.profile_id]
                 band = rules.settle_band(card.balls)
-                z = FREE_HIT_Z if free_hit else model.situation_z(over, wickets, score, legal, target)
+                if free_hit:
+                    z = FREE_HIT_Z
+                elif fixed_z is not None:
+                    z = fixed_z
+                else:
+                    z = model.situation_z(over, wickets, score, legal, target)
                 ip = model.intent_probs(z)
                 intent = sample(rng, ip)
-                p_wide, p_nb = model.extras_probs(over, bowler)
+                p_wide, p_nb = model.extras_probs(ctx, bowler)
                 u = rng.random()
                 was_free_hit = free_hit
                 batter_before, non_striker_before = striker, non_striker
@@ -309,7 +334,7 @@ class Engine:
                         striker, non_striker = non_striker, striker
                 elif u < p_wide + p_nb:
                     outcome = "NOBALL"
-                    probs = model.legal_distribution(over, band, model.pair(striker, bowler), intent, True)
+                    probs = model.legal_distribution(ctx, band, model.pair(striker, bowler), intent, True)
                     o = sample(rng, probs)
                     if o > SIX:  # no dismissals / byes modelled off a no-ball
                         o = 0
@@ -331,7 +356,7 @@ class Engine:
                     if bat_runs % 2 == 1:
                         striker, non_striker = non_striker, striker
                 else:
-                    probs = model.legal_distribution(over, band, model.pair(striker, bowler), intent, free_hit)
+                    probs = model.legal_distribution(ctx, band, model.pair(striker, bowler), intent, free_hit)
                     o = sample(rng, probs)
                     outcome = LEGAL_OUTCOMES[o]
                     legal += 1
@@ -472,7 +497,7 @@ class Engine:
                         }
                     deliveries.append(ev)
 
-                if wickets >= 10 or (target is not None and score >= target):
+                if wickets >= all_out or (target is not None and score >= target):
                     done = True
                     break
             if legal_in_over == balls_per_over and over_conceded == 0:
@@ -550,10 +575,102 @@ class Engine:
             summary["deliveries"] = deliveries
         return InningsResult(summary=summary, bat_cards=bat_cards, bowl_cards=bowl_cards)
 
+    # ------------------------------------------------------------------ super overs
+    def _super_overs(
+        self,
+        rng: random.Random,
+        model: OutcomeModel,
+        rules: FormatRules,
+        tables: dict,
+        params: EngineParams,
+        first: Team,
+        second: Team,
+        record: bool,
+        debug: bool,
+    ) -> list[list[InningsResult]]:
+        """ICC super overs for a tied match: one over each, three batters (two wickets end it), the side that
+        batted second in the match bats first. Tied again: another super over, with the order swapped, no
+        batter dismissed in an earlier super over and not the previous super over's bowler. Played in the
+        conditions of the match's last over, with batters attacking every ball."""
+        so_rules = FormatRules(
+            "Super over",
+            overs=1,
+            max_overs_per_bowler=1,
+            powerplay_overs=0,
+            death_start=0,
+            settle_bands=rules.settle_bands,
+        )
+        dismissed: dict[str, set[str]] = {first.key: set(), second.key: set()}
+        last_bowler: dict[str, str] = {}
+        rounds: list[list[InningsResult]] = []
+        for n in range(MAX_SUPER_OVERS):
+            bat_first = second if n % 2 == 0 else first
+            pair: list[InningsResult] = []
+            for batting in (bat_first, first if bat_first is second else second):
+                bowling = first if batting is second else second
+                target = pair[0].summary["runs"] + 1 if pair else None
+                order = self._super_over_batters(batting, dismissed[batting.key])
+                bowler = self._super_over_bowler(bowling, last_bowler.get(bowling.key))
+                inn = self._innings(
+                    rng,
+                    model,
+                    so_rules,
+                    tables,
+                    params,
+                    batting,
+                    bowling,
+                    target,
+                    record,
+                    debug,
+                    3 + 2 * n + len(pair),
+                    order=order,
+                    bowlers=[bowler],
+                    context_over=rules.overs - 1,
+                    fixed_z=SUPER_OVER_Z,
+                )
+                dismissed[batting.key] |= {pid for pid, card in inn.bat_cards.items() if card.out}
+                last_bowler[bowling.key] = bowler.profile_id
+                pair.append(inn)
+            rounds.append(pair)
+            if pair[0].summary["runs"] != pair[1].summary["runs"]:
+                break
+        return rounds
+
+    def _super_over_batters(self, team: Team, dismissed: set[str]) -> list[SimPlayer]:
+        rating = {p.profile_id: self.catalog.profiles[p.profile_id]["ratings"]["batting"] for p in team.players}
+        eligible = [p for p in team.players if p.profile_id not in dismissed] or team.players
+        return sorted(eligible, key=lambda p: -rating[p.profile_id])[:SUPER_OVER_BATTERS]
+
+    def _super_over_bowler(self, team: Team, previous: str | None) -> SimPlayer:
+        options = [p for p in team.players if p.profile_id != previous] or team.players
+        return max(options, key=lambda p: p.bowl_rating)
+
     # ------------------------------------------------------------------ result
     @staticmethod
-    def _result(rules: FormatRules, first: Team, second: Team, inn1: InningsResult, inn2: InningsResult) -> dict:
+    def _result(
+        rules: FormatRules,
+        first: Team,
+        second: Team,
+        inn1: InningsResult,
+        inn2: InningsResult,
+        super_overs: list[list[InningsResult]],
+    ) -> dict:
         r1, r2 = inn1.summary["runs"], inn2.summary["runs"]
+        if r1 == r2 and super_overs:
+            last = super_overs[-1]
+            s1, s2 = last[0].summary, last[1].summary
+            if s1["runs"] != s2["runs"]:
+                won = s1 if s1["runs"] > s2["runs"] else s2
+                winner = first if won["batting_key"] == first.key else second
+                which = "the super over" if len(super_overs) == 1 else f"super over number {len(super_overs)}"
+                return {
+                    "winner": winner.name,
+                    "winner_key": winner.key,
+                    "type": "super_over",
+                    "margin": None,
+                    "balls_remaining": None,
+                    "text": f"Match tied; {winner.name} won {which}",
+                }
         if r2 > r1:
             wk = 10 - inn2.summary["wickets"]
             balls_left = rules.overs * rules.balls_per_over - inn2.summary["legal_balls"]

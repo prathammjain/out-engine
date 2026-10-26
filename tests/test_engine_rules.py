@@ -191,3 +191,36 @@ def test_same_person_cannot_play_for_both_teams_in_any_version(engine, catalog):
     with pytest.raises(SetupError) as err:
         engine.simulate(MatchSetup(team_a=TeamSetup(players=india_2024), team_b=TeamSetup(players=other)), seed=1)
     assert any(i["field"] == "team_b.players[0]" and "other team" in i["message"] for i in err.value.issues)
+
+
+def _first_tie(engine, setup, seeds=range(3000)):
+    for seed in seeds:
+        if engine.simulate(setup, seed=seed, record_deliveries=False)["super_overs"]:
+            return seed
+    pytest.fail("no tie found")
+
+
+def test_ties_are_settled_by_super_overs(engine, catalog):
+    sq = {s["team"]: s for s in catalog.squads if s["snapshot_id"] == "t20wc-2024" and s["format"] == "T20"}
+    setup = MatchSetup(
+        format="T20", team_a=TeamSetup(players=sq["India"]["xi"]), team_b=TeamSetup(players=sq["South Africa"]["xi"])
+    )
+    seed = _first_tie(engine, setup)
+    m = engine.simulate(setup, seed=seed)
+    inn1, inn2 = m["innings"]
+    assert inn1["runs"] == inn2["runs"] and m["result"]["type"] in ("super_over", "tie")
+    for k, (a, b) in enumerate(m["super_overs"]):
+        # The side that batted second bats first; the order swaps for each further super over.
+        assert a["batting_key"] == (inn2 if k % 2 == 0 else inn1)["batting_key"]
+        assert b["target"] == a["runs"] + 1
+        for inn in (a, b):
+            assert inn["legal_balls"] <= 6 and inn["wickets"] <= 2
+            assert len(inn["batting"]) == 3 and len(inn["bowling"]) == 1
+    if m["result"]["type"] == "super_over":
+        last = m["super_overs"][-1]
+        best = max(last, key=lambda i: i["runs"])
+        assert m["result"]["winner_key"] == best["batting_key"]
+    # Switched off: a plain tie, and the match itself is unchanged.
+    off = engine.simulate(setup.model_copy(update={"super_over": False}), seed=seed)
+    assert off["result"]["type"] == "tie" and off["super_overs"] == []
+    assert off["innings"] == engine.simulate(setup, seed=seed)["innings"]

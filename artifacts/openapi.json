@@ -3,7 +3,7 @@
   "info": {
     "title": "Out Engine API",
     "description": "Ball-by-ball cricket simulation engine with historical player profiles. Data: Cricsheet (ODC-BY 1.0).",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "paths": {
     "/health": {
@@ -2185,6 +2185,12 @@
             ],
             "title": "Toss Decision",
             "description": "None = random"
+          },
+          "super_over": {
+            "type": "boolean",
+            "title": "Super Over",
+            "description": "Settle a tie with super overs (ICC rules); false reports a tie",
+            "default": true
           }
         },
         "additionalProperties": false,
@@ -2520,6 +2526,24 @@
             "type": "string",
             "title": "Role"
           },
+          "draft_slot": {
+            "type": "string",
+            "enum": [
+              "OP",
+              "BAT",
+              "WK",
+              "AR",
+              "PACE",
+              "SPIN"
+            ],
+            "title": "Draft Slot",
+            "description": "Draft label: OP opener, BAT batter, WK keeper, AR all-rounder, PACE or SPIN bowler"
+          },
+          "batting_position": {
+            "type": "number",
+            "title": "Batting Position",
+            "description": "Usual batting position (average), 1 = opener"
+          },
           "bowling_type": {
             "anyOf": [
               {
@@ -2561,6 +2585,8 @@
           "origin",
           "is_peak",
           "role",
+          "draft_slot",
+          "batting_position",
           "bowling_type",
           "is_keeper",
           "ratings",

@@ -41,5 +41,11 @@ KEEPER_CATCH_SHARE = {"pace": 0.25, "spin": 0.10}
 CAPTAIN_PHASE_FIT_WEIGHT = 0.8
 CAPTAIN_GROUP_PENALTY = {"frontline": 0.0, "part": -1.0, "none": -3.0}
 
+# Super overs (ICC playing conditions): three batters a side, so two wickets end the over; batters attack every
+# ball (the top of the intent scale). A tied super over is followed by another, up to this many.
+SUPER_OVER_BATTERS = 3
+SUPER_OVER_Z = 2.5
+MAX_SUPER_OVERS = 5
+
 # Player of the match: runs + this many runs per wicket (simple, documented heuristic).
 POTM_WICKET_VALUE = {"T20": 20, "ODI": 25}

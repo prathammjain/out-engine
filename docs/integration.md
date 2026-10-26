@@ -78,12 +78,24 @@ lists every player of that team-year, best first, each with `"available": true/f
 {"id": "india-2012", "label": "India 2012", "format": "T20", "pool_size": 20, "available": 18, "strength": 81.0,
  "players": [{"id": "t20:year-2012:ba607b88", "player_id": "ba607b88", "name": "V Kohli",
               "full_name": "Virat Kohli", "team": "India", "version_label": "2012", "role": "Batter",
-              "bowling_type": null, "is_keeper": false,
+              "draft_slot": "BAT", "batting_position": 3.1, "bowling_type": null, "is_keeper": false,
               "ratings": {"overall": 77, "batting": 77, "bowling": null},
               "converted": false, "available": false, ...}, ...]}
 ```
 
 Show taken players greyed out (`available: false`) so the room can see who is gone. If `available` is 0, roll again.
+
+Every card carries a **`draft_slot`** for the draft screen, worked out by the engine so both sides agree:
+
+| `draft_slot` | Meaning | Rule |
+|---|---|---|
+| `OP` | Opener | a batter whose usual position is 1-2 (average 2.5 or lower) |
+| `BAT` | Batter | any other batter |
+| `WK` | Wicketkeeper | `role` is WK-Batter |
+| `AR` | All-rounder | `role` is All-rounder |
+| `PACE` / `SPIN` | Bowler | `role` is Bowler, split by `bowling_type` |
+
+`batting_position` is the player's usual position (an average, so 1.2 means "nearly always opens").
 
 ### 3. Re-rolls
 
@@ -140,6 +152,8 @@ POST /v1/matches/simulate
 
 - `pitch`: `balanced`, `flat`, `green` or `dry`.
 - `toss_winner` (`a`/`b`) and `toss_decision` (`bat`/`field`) are optional; random when left out.
+- `super_over`: `true` by default. A tie is settled with ICC super overs played by the engine; `false` returns a
+  plain tie.
 - `seed`: optional. The same seed with the same teams and the same engine and data versions gives exactly the same
   match. Store it to replay a match later.
 - `include_deliveries: false` makes the response about seven times smaller and four times faster. Use it for
@@ -149,7 +163,8 @@ The response holds everything a match screen needs:
 
 | Field | Contents |
 |---|---|
-| `result` | `winner`, `winner_key` (`a`/`b`/null), `type` (`runs`/`wickets`/`tie`), `margin`, `text` such as "Rahul XI won by 6 wickets (34 balls left)" |
+| `result` | `winner`, `winner_key` (`a`/`b`/null), `type` (`runs`/`wickets`/`super_over`/`tie`), `margin`, `text` such as "Rahul XI won by 6 wickets (34 balls left)" or "Match tied; Rahul XI won the super over" |
+| `super_overs` | empty unless the match was tied: a list of super-over pairs, each two innings in the same shape as `innings` (three batters, one bowler, ball by ball if requested) |
 | `innings[]` | per innings: total, wickets, overs, extras, batting and bowling scorecards, fall of wickets, an over-by-over summary, phase totals and, if requested, `deliveries` |
 | `innings[].deliveries[]` | every ball: over and ball label, bowler, batter, intent (defend/rotate/attack), outcome, runs, extras, wicket details, running score, and a one-line `commentary` |
 | `player_of_match` | the winning side's best performer |

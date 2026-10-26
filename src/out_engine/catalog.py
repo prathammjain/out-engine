@@ -19,6 +19,8 @@ from collections import defaultdict
 from functools import lru_cache
 from pathlib import Path
 
+from out_engine.draft import draft_slot
+
 _WORD = re.compile(r"[\s\-'.]+")
 KIND_ORDER = {"team_year": 0, "all_time": 1, "legends": 2, "world_cup": 3, "year": 4}
 # Legend rolls only land on the eight traditional powers, so every legend team is a strong one.
@@ -64,6 +66,9 @@ class Catalog:
         self.snapshots: list[dict] = bundle["snapshots"]
         self.snapshots_by_id = {s["id"]: s for s in self.snapshots}
         self.profiles: dict[str, dict] = {p["id"]: p for p in bundle["profiles"]}
+        for p in self.profiles.values():  # game-facing labels, derived here so old bundles get them too
+            p["draft_slot"] = draft_slot(p)
+            p["batting_position"] = round(p["sim"]["batting_position"], 1)
         self.squads: list[dict] = bundle["squads"]
         self.versions_of: dict[str, list[str]] = defaultdict(list)
         for p in self.profiles.values():

@@ -259,3 +259,14 @@ def test_keep_awake_starts_and_stops_cleanly(catalog, tmp_path, monkeypatch):
         app = create_app(Settings(enable_lab=False, keep_awake=True, dashboard_dist=tmp_path), catalog)
         with TestClient(app) as c:  # runs start-up and shutdown
             assert c.get("/health").status_code == 200
+
+
+def test_every_card_has_a_draft_slot(client, catalog):
+    slots = {p["draft_slot"] for p in catalog.profiles.values()}
+    assert slots == {"OP", "BAT", "WK", "AR", "PACE", "SPIN"}
+    pool = client.get("/v1/team-years/india-2019", params={"format": "T20"}).json()["players"]
+    by = {p["full_name"] or p["name"]: p for p in pool}
+    assert by["Rohit Sharma"]["draft_slot"] == "OP" and by["Rohit Sharma"]["batting_position"] <= 2.5
+    assert by["Virat Kohli"]["draft_slot"] == "BAT"
+    assert by["Jasprit Bumrah"]["draft_slot"] == "PACE"
+    assert any(p["draft_slot"] == "WK" for p in pool) and any(p["draft_slot"] == "SPIN" for p in pool)

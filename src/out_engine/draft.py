@@ -11,6 +11,19 @@ NEEDS = {"keeper": 1, "bowlers": 5, "batters": 5}
 NEED_BONUS = {"keeper": 15.0, "bowlers": 10.0, "batters": 6.0}
 NEED_LABEL = {"keeper": "a wicketkeeper", "bowlers": "bowlers", "batters": "batters"}
 XI = 11
+OPENER_MAX_POSITION = 2.5  # usual batting position 1-2 (average up to 2.5) counts as an opener
+
+
+def draft_slot(card: dict) -> str:
+    """The game's draft label for a card: WK, AR, PACE, SPIN, OP (opener) or BAT."""
+    role = card["role"]
+    if role == "WK-Batter":
+        return "WK"
+    if role == "All-rounder":
+        return "AR"
+    if role == "Bowler":
+        return "SPIN" if card["bowling_type"] == "spin" else "PACE"
+    return "OP" if card["sim"]["batting_position"] <= OPENER_MAX_POSITION else "BAT"
 
 
 def fills(card: dict, need: str) -> bool:

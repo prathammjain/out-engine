@@ -3,6 +3,16 @@
 Versions of the service (`pyproject.toml`). The simulation code has its own version (`ENGINE_VERSION`, in every
 match response) and the player data has a bundle version (date + content hash).
 
+## 0.4.0 (2026-10-26)
+
+From the backend integration review.
+
+- **Super overs** (engine `sim-0.2.0`): a tied match is settled ball by ball with ICC super overs (three batters,
+  one bowler, repeated with the order swapped if tied again). Responses gain `super_overs`; `result.type` can be
+  `super_over`. `super_over: false` in the request keeps a plain tie. Untied matches are unchanged for the same
+  seed. Calibration still 19/19 in both formats.
+- **Draft slots:** every card carries `draft_slot` (OP, BAT, WK, AR, PACE, SPIN) and `batting_position`.
+
 ## 0.3.1 (2026-10-25)
 
 - `OUT_ENGINE_KEEP_AWAKE`: the engine pings its own public `/health` every 10 minutes so Render's free plan never

@@ -65,6 +65,10 @@ class PlayerCard(BaseModel):
     origin: str = Field(description="'cricsheet' (ball-by-ball data) or 'curated' (career record)")
     is_peak: bool = Field(description="The player's best version in this format")
     role: str
+    draft_slot: Literal["OP", "BAT", "WK", "AR", "PACE", "SPIN"] = Field(
+        description="Draft label: OP opener, BAT batter, WK keeper, AR all-rounder, PACE or SPIN bowler"
+    )
+    batting_position: float = Field(description="Usual batting position (average), 1 = opener")
     bowling_type: str | None
     is_keeper: bool
     ratings: dict[str, Any]

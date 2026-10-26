@@ -475,7 +475,11 @@ Nothing is ever written back; the catalog is read-only, which is why the engine 
 4. **Match-day conditions** (`OutcomeModel.start_match`): one random draw shared by both sides. A hard day raises
    dismissals and lowers scoring for everyone; it produces collapses and big-scoring days like real cricket.
 5. **Toss**, then **two innings** (`_innings`). The second innings has a target.
-6. **Result** (`_result`): runs or wickets margin, or a tie. **Player of the match**
+6. **Result** (`_result`): runs or wickets margin. A tie goes to a **super over** (`_super_overs`, ICC rules): the
+   side that batted second bats first, each side sends its three best batters (two wickets end it) and its best
+   bowler, batters attack every ball, in the conditions of the match's last over. Tied again: another super over,
+   order swapped, no batter dismissed earlier and not the previous bowler, up to five. `super_over: false` in the
+   request keeps a plain tie. **Player of the match**
    (`_player_of_match`): the winning side's best `runs + 20 × wickets` (25 in ODIs).
 
 The answer contains both innings with scorecards, fall of wickets, an over-by-over summary and, if asked, every ball
@@ -597,6 +601,9 @@ bundle version; both are in every response.
   Why: in batch tests eleven star batters beat a balanced side only 13% of the time.
 - `arrange`: batting order by each player's usual slot, and the best-batting keeper.
 - `best_xi`: eleven `auto_pick`s from one pool. The bundle uses it for team-year XIs.
+- `draft_slot`: the game's draft label for every card (OP, BAT, WK, AR, PACE, SPIN), added when the catalog
+  loads: keepers are WK, all-rounders AR, bowlers PACE or SPIN by type, batters OP if their usual position is 1-2,
+  otherwise BAT.
 
 ### 3.10 If something in Part 3 breaks
 

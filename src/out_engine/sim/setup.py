@@ -24,3 +24,4 @@ class MatchSetup(BaseModel):
     pitch: Pitch = "balanced"
     toss_winner: Literal["a", "b"] | None = Field(None, description="None = random")
     toss_decision: Literal["bat", "field"] | None = Field(None, description="None = random")
+    super_over: bool = Field(True, description="Settle a tie with super overs (ICC rules); false reports a tie")
