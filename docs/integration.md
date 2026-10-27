@@ -138,6 +138,32 @@ given.
 
 ### 7. Play a match
 
+OUT Cricket already owns a larger historical catalog with stable short card IDs. It uses
+`POST /v1/matches/simulate-external` instead of translating those IDs in the game database:
+
+```json
+{
+  "match": {
+    "competition": "odi",
+    "team_a": {"name": "Pratham XI", "players": [
+      {"id": "0-0", "person_id": "vsehwag", "name": "V Sehwag", "role": "OP",
+       "rating": 88, "team": "India", "year": 2011}
+    ]},
+    "team_b": {"name": "Rahul XI", "players": ["...10 more plus the first card..."]}
+  },
+  "seed": 912345,
+  "include_deliveries": true
+}
+```
+
+Both teams still require eleven cards. The endpoint maps known identities to the closest engine year and uses a
+same-format, same-role, nearest-rating profile when a card is outside the engine bundle. `profile_mappings` reports
+`engine_exact`, `engine_nearest`, or `rating_fallback` for every card. ODI selects the 50-over model; T20 World Cup
+and IPL select the T20 model. The schema deliberately has no `super_over` field and always returns
+`"super_overs": []`. The game may keep a league tie or replay the complete match for a knockout.
+
+For clients that use engine profile IDs directly, the standard endpoint remains:
+
 ```
 POST /v1/matches/simulate
 {
