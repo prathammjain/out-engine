@@ -3,7 +3,7 @@
   "info": {
     "title": "Out Engine API",
     "description": "Ball-by-ball cricket simulation engine with historical player profiles. Data: Cricsheet (ODC-BY 1.0).",
-    "version": "0.5.0"
+    "version": "0.6.0"
   },
   "paths": {
     "/health": {
@@ -559,6 +559,63 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SimulateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/matches/simulate-external": {
+      "post": {
+        "tags": [
+          "engine"
+        ],
+        "summary": "Simulate cards owned by the OUT Cricket game",
+        "operationId": "simulate_external_v1_matches_simulate_external_post",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalSimulateRequest"
               }
             }
           }
@@ -2082,6 +2139,204 @@
           "bundle_version"
         ],
         "title": "ExperimentOut"
+      },
+      "ExternalMatch": {
+        "properties": {
+          "competition": {
+            "type": "string",
+            "enum": [
+              "odi",
+              "t20",
+              "ipl"
+            ],
+            "title": "Competition"
+          },
+          "team_a": {
+            "$ref": "#/components/schemas/ExternalTeam"
+          },
+          "team_b": {
+            "$ref": "#/components/schemas/ExternalTeam"
+          },
+          "pitch": {
+            "type": "string",
+            "enum": [
+              "balanced",
+              "flat",
+              "green",
+              "dry"
+            ],
+            "title": "Pitch",
+            "default": "balanced"
+          },
+          "toss_winner": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "a",
+                  "b"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toss Winner"
+          },
+          "toss_decision": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "bat",
+                  "field"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Toss Decision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "competition",
+          "team_a",
+          "team_b"
+        ],
+        "title": "ExternalMatch"
+      },
+      "ExternalPlayer": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "person_id": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Person Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "OP",
+              "BAT",
+              "WK",
+              "AR",
+              "PACE",
+              "SPIN"
+            ],
+            "title": "Role"
+          },
+          "rating": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Rating"
+          },
+          "team": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Team"
+          },
+          "year": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 1877.0,
+            "title": "Year"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "person_id",
+          "name",
+          "role",
+          "rating",
+          "team",
+          "year"
+        ],
+        "title": "ExternalPlayer"
+      },
+      "ExternalSimulateRequest": {
+        "properties": {
+          "match": {
+            "$ref": "#/components/schemas/ExternalMatch"
+          },
+          "params": {
+            "$ref": "#/components/schemas/EngineParams"
+          },
+          "seed": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seed"
+          },
+          "include_deliveries": {
+            "type": "boolean",
+            "title": "Include Deliveries",
+            "default": true
+          },
+          "debug": {
+            "type": "boolean",
+            "title": "Debug",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "match"
+        ],
+        "title": "ExternalSimulateRequest",
+        "description": "Game-facing request. There is intentionally no super-over option."
+      },
+      "ExternalTeam": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "players": {
+            "items": {
+              "$ref": "#/components/schemas/ExternalPlayer"
+            },
+            "type": "array",
+            "maxItems": 11,
+            "minItems": 11,
+            "title": "Players"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "players"
+        ],
+        "title": "ExternalTeam"
       },
       "HTTPValidationError": {
         "properties": {

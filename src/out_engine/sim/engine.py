@@ -88,7 +88,9 @@ class Engine:
         self.catalog = catalog
 
     # ------------------------------------------------------------------ validation
-    def validate(self, setup: MatchSetup) -> None:
+    def validate(self, setup: MatchSetup, profiles: dict[str, dict] | None = None) -> None:
+        if profiles is None:
+            profiles = self.catalog.profiles
         issues: list[dict] = []
         if setup.format not in self.catalog.formats:
             issues.append({"field": "format", "message": f"no profiles available for {setup.format}"})
@@ -99,7 +101,7 @@ class Engine:
                 issues.append({"field": f"{side}.players", "message": f"expected 11 players, got {len(team.players)}"})
             seen_people: set[str] = set()
             for i, pid in enumerate(team.players):
-                prof = self.catalog.profiles.get(pid)
+                prof = profiles.get(pid)
                 if prof is None:
                     issues.append({"field": f"{side}.players[{i}]", "message": f"unknown profile id {pid!r}"})
                     continue
@@ -120,7 +122,7 @@ class Engine:
                 issues.append({"field": f"{side}.keeper", "message": "keeper must be one of the team's players"})
         # Every version of a person is the same person: once one team has them, the other can't.
         for i, pid in enumerate(setup.team_b.players):
-            prof = self.catalog.profiles.get(pid)
+            prof = profiles.get(pid)
             if prof and prof["player_id"] in people_by_side.get("team_a", set()):
                 issues.append(
                     {
@@ -140,8 +142,11 @@ class Engine:
         record_deliveries: bool = True,
         debug: bool = False,
         model: OutcomeModel | None = None,
+        profiles: dict[str, dict] | None = None,
     ) -> dict:
-        self.validate(setup)
+        if profiles is None:
+            profiles = self.catalog.profiles
+        self.validate(setup, profiles)
         params = params or EngineParams()
         if seed is None:
             seed = random.SystemRandom().randrange(2**31)
@@ -150,7 +155,10 @@ class Engine:
         tables = self.catalog.formats[setup.format]
         model = model or OutcomeModel(tables, rules, params)
         conditions = model.start_match(rng)  # per-match cache + match-day conditions
-        teams = [self._team("a", setup.team_a, setup, params, rng), self._team("b", setup.team_b, setup, params, rng)]
+        teams = [
+            self._team("a", setup.team_a, setup, params, rng, profiles),
+            self._team("b", setup.team_b, setup, params, rng, profiles),
+        ]
 
         toss_winner = setup.toss_winner or rng.choice(["a", "b"])
         decision = setup.toss_decision or rng.choice(["bat", "field"])
@@ -182,8 +190,16 @@ class Engine:
         }
 
     # ------------------------------------------------------------------ helpers
-    def _team(self, key: str, team: TeamSetup, setup: MatchSetup, params: EngineParams, rng: random.Random) -> Team:
-        profiles = [self.catalog.profiles[pid] for pid in team.players]
+    def _team(
+        self,
+        key: str,
+        team: TeamSetup,
+        setup: MatchSetup,
+        params: EngineParams,
+        rng: random.Random,
+        profile_catalog: dict[str, dict],
+    ) -> Team:
+        profiles = [profile_catalog[pid] for pid in team.players]
         players = [build_player(p, params, setup.pitch, rng) for p in profiles]
         keeper = None
         if team.keeper:

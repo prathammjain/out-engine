@@ -20,6 +20,7 @@ from out_engine import ENGINE_VERSION, __version__
 from out_engine.api import game, lab, routes
 from out_engine.api.errors import install_error_handlers
 from out_engine.catalog import Catalog
+from out_engine.external import ExternalProfileResolver
 from out_engine.settings import Settings, get_settings
 from out_engine.sim import Engine
 
@@ -69,6 +70,7 @@ def create_app(settings: Settings | None = None, catalog: Catalog | None = None)
     app.state.settings = settings
     app.state.catalog = catalog
     app.state.engine = Engine(catalog)
+    app.state.external_profile_resolver = ExternalProfileResolver(catalog)
     origins = [o.strip() for o in settings.cors_origins.split(",") if o.strip()]
     if origins:
         app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])

@@ -8,14 +8,23 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from out_engine import ENGINE_VERSION, __version__
 from out_engine.api.auth import require_api_key
 from out_engine.api.errors import ApiError
-from out_engine.api.schemas import BatchRequest, CalibrationRequest, PlayerCard, PlayerList, SimulateRequest
+from out_engine.api.schemas import (
+    BatchRequest,
+    CalibrationRequest,
+    ExternalSimulateRequest,
+    PlayerCard,
+    PlayerList,
+    SimulateRequest,
+)
 from out_engine.catalog import Catalog
+from out_engine.external import ExternalProfileResolver
 from out_engine.sim import Engine, SetupError
 from out_engine.sim.batch import run_batch
 from out_engine.sim.calibration import run_calibration
 from out_engine.sim.constants import PITCHES
 from out_engine.sim.params import EngineParams
 from out_engine.sim.rules import FORMATS
+from out_engine.sim.setup import MatchSetup, TeamSetup
 
 router = APIRouter(prefix="/v1", dependencies=[Depends(require_api_key)])
 
@@ -28,8 +37,13 @@ def get_engine(request: Request) -> Engine:
     return request.app.state.engine
 
 
+def get_external_resolver(request: Request) -> ExternalProfileResolver:
+    return request.app.state.external_profile_resolver
+
+
 CatalogDep = Annotated[Catalog, Depends(get_catalog)]
 EngineDep = Annotated[Engine, Depends(get_engine)]
+ExternalResolverDep = Annotated[ExternalProfileResolver, Depends(get_external_resolver)]
 
 
 def _card(p: dict) -> dict:
@@ -186,6 +200,65 @@ def simulate(body: SimulateRequest, engine: EngineDep) -> Response:
         )
     except SetupError as exc:
         raise ApiError(422, "invalid_match", "match setup is invalid", exc.issues) from exc
+
+
+@router.post("/matches/simulate-external", summary="Simulate cards owned by the OUT Cricket game")
+def simulate_external(body: ExternalSimulateRequest, engine: EngineDep, resolver: ExternalResolverDep) -> Response:
+    expected_format = "ODI" if body.match.competition == "odi" else "T20"
+    cards = [*body.match.team_a.players, *body.match.team_b.players]
+    seen: set[str] = set()
+    seen_ids: set[str] = set()
+    issues = []
+    for index, card in enumerate(cards):
+        if card.person_id in seen:
+            issues.append({"field": f"match.players[{index}].person_id", "message": f"{card.name} appears twice"})
+        if card.id in seen_ids:
+            issues.append({"field": f"match.players[{index}].id", "message": f"card id {card.id!r} appears twice"})
+        seen.add(card.person_id)
+        seen_ids.add(card.id)
+    if issues:
+        raise ApiError(422, "invalid_match", "match setup is invalid", issues)
+
+    try:
+        profiles, mappings = resolver.resolve_match(body.match, expected_format)
+    except ValueError as exc:
+        raise ApiError(422, "invalid_match", str(exc)) from exc
+    setup = MatchSetup(
+        format=expected_format,
+        team_a=TeamSetup(
+            name=body.match.team_a.name,
+            players=[f"external:{expected_format.lower()}:{p.id}" for p in body.match.team_a.players],
+            keeper=next(
+                (f"external:{expected_format.lower()}:{p.id}" for p in body.match.team_a.players if p.role == "WK"),
+                None,
+            ),
+        ),
+        team_b=TeamSetup(
+            name=body.match.team_b.name,
+            players=[f"external:{expected_format.lower()}:{p.id}" for p in body.match.team_b.players],
+            keeper=next(
+                (f"external:{expected_format.lower()}:{p.id}" for p in body.match.team_b.players if p.role == "WK"),
+                None,
+            ),
+        ),
+        pitch=body.match.pitch,
+        toss_winner=body.match.toss_winner,
+        toss_decision=body.match.toss_decision,
+        super_over=False,
+    )
+    try:
+        result = engine.simulate(
+            setup,
+            body.params,
+            seed=body.seed,
+            record_deliveries=body.include_deliveries or body.debug,
+            debug=body.debug,
+            profiles=profiles,
+        )
+    except SetupError as exc:
+        raise ApiError(422, "invalid_match", "match setup is invalid", exc.issues) from exc
+    result["profile_mappings"] = mappings
+    return fast_json(result)
 
 
 @router.post("/matches/batch", summary="Simulate many matches and aggregate the results")

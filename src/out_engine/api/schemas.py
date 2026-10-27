@@ -30,6 +30,48 @@ class SimulateRequest(BaseModel):
     debug: bool = Field(False, description="Include per-ball probabilities and intent (larger response)")
 
 
+class ExternalPlayer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: str = Field(..., min_length=1, max_length=80)
+    person_id: str = Field(..., min_length=1, max_length=120)
+    name: str = Field(..., min_length=1, max_length=100)
+    role: Literal["OP", "BAT", "WK", "AR", "PACE", "SPIN"]
+    rating: int = Field(..., ge=1, le=100)
+    team: str = Field(..., min_length=1, max_length=80)
+    year: int = Field(..., ge=1877, le=2100)
+
+
+class ExternalTeam(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str = Field(..., min_length=1, max_length=60)
+    players: list[ExternalPlayer] = Field(..., min_length=11, max_length=11)
+
+
+class ExternalMatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    competition: Literal["odi", "t20", "ipl"]
+    team_a: ExternalTeam
+    team_b: ExternalTeam
+    pitch: Literal["balanced", "flat", "green", "dry"] = "balanced"
+    toss_winner: Literal["a", "b"] | None = None
+    toss_decision: Literal["bat", "field"] | None = None
+
+
+class ExternalSimulateRequest(BaseModel):
+    """Game-facing request. There is intentionally no super-over option."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    match: ExternalMatch
+    params: EngineParams = Field(default_factory=EngineParams)
+    seed: int | None = Field(None, ge=0, le=2**31 - 1)
+    include_deliveries: bool = True
+    debug: bool = False
+
+
 class BatchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

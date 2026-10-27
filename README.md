@@ -177,6 +177,7 @@ rule across all its teams using `player_id`, and pass the taken ids to `exclude_
 | `GET /v1/players` | Search: `q`, `format`, `snapshot`, `team`, `role`, `peak_only`, `origin`, `exclude_players`, `game_cards`, `sort` |
 | `GET /v1/players/{id}` | Full profile with stats, skills, provenance and every other version of the person |
 | `POST /v1/matches/simulate` | One match, ball by ball |
+| `POST /v1/matches/simulate-external` | Simulate OUT Cricket's existing historical cards; always plain ties, never super overs |
 | `POST /v1/matches/batch` | Many matches, aggregated (win rates, score distribution, top performers) |
 | `POST /v1/calibration` | Simulated aggregates compared with real matches |
 | `/v1/lab/experiments`, `/v1/lab/notes` | Engine Lab storage (can be disabled) |

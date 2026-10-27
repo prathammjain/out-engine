@@ -73,6 +73,61 @@ def test_simulate_returns_renderable_match(client):
     assert client.post("/v1/matches/simulate", json=body).json() == m  # reproducible
 
 
+def test_external_cards_simulate_without_super_overs(client):
+    def player(index, side, role, name=None, year=2024):
+        return {
+            "id": f"{side}-{index}",
+            "person_id": f"person-{side}-{index}",
+            "name": name or f"Unknown {side} {index}",
+            "role": role,
+            "rating": 70 + index,
+            "team": "India" if side == "a" else "Australia",
+            "year": year,
+        }
+
+    roles = ["OP", "OP", "BAT", "BAT", "BAT", "AR", "WK", "PACE", "PACE", "SPIN", "SPIN"]
+    team_a = [player(i, "a", role) for i, role in enumerate(roles)]
+    team_b = [player(i, "b", role) for i, role in enumerate(roles)]
+    team_a[0].update(name="RG Sharma", person_id="rohit-sharma", year=2099)
+    body = {
+        "match": {
+            "competition": "ipl",
+            "team_a": {"name": "A", "players": team_a},
+            "team_b": {"name": "B", "players": team_b},
+        },
+        "seed": 8,
+    }
+    response = client.post("/v1/matches/simulate-external", json=body)
+    assert response.status_code == 200, response.text
+    match = response.json()
+    assert match["format"] == "T20" and match["super_overs"] == []
+    assert len(match["profile_mappings"]) == 22
+    assert {m["source"] for m in match["profile_mappings"]} >= {"engine_nearest", "rating_fallback"}
+    assert all(p["profile_id"].startswith("external:t20:") for t in match["teams"] for p in t["players"])
+    assert client.post("/v1/matches/simulate-external", json={**body, "super_over": True}).status_code == 422
+    forbidden_match = {**body, "match": {**body["match"], "super_over": True}}
+    assert client.post("/v1/matches/simulate-external", json=forbidden_match).status_code == 422
+
+
+def test_external_cards_reject_duplicate_people(client):
+    roles = ["OP", "OP", "BAT", "BAT", "BAT", "AR", "WK", "PACE", "PACE", "SPIN", "SPIN"]
+    players = [
+        {"id": f"a-{i}", "person_id": f"p-{i}", "name": f"P {i}", "role": role, "rating": 80, "team": "A", "year": 2020}
+        for i, role in enumerate(roles)
+    ]
+    other = [{**p, "id": f"b-{i}", "team": "B", "person_id": f"q-{i}"} for i, p in enumerate(players)]
+    other[0]["person_id"] = players[0]["person_id"]
+    body = {
+        "match": {
+            "competition": "odi",
+            "team_a": {"name": "A", "players": players},
+            "team_b": {"name": "B", "players": other},
+        }
+    }
+    response = client.post("/v1/matches/simulate-external", json=body)
+    assert response.status_code == 422 and response.json()["error"]["code"] == "invalid_match"
+
+
 def test_simulate_validation_errors_are_structured(client):
     a = _xi(client)
     bad = {"match": {"team_a": {"players": [p["id"] for p in a["xi"]][:10]}, "team_b": {"players": ["x"] * 11}}}

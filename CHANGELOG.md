@@ -3,6 +3,17 @@
 Versions of the service (`pyproject.toml`). The simulation code has its own version (`ENGINE_VERSION`, in every
 match response) and the player data has a bundle version (date + content hash).
 
+## 0.6.0 (2026-10-26)
+
+OUT Cricket integration.
+
+- `POST /v1/matches/simulate-external` accepts the game's stable historical card IDs, maps known identities to the
+  closest format/year profile, and transparently reports role/rating fallbacks for cards outside the engine bundle.
+- The game-facing schema has no super-over option and always simulates with `super_over=false`; ODI uses 50 overs,
+  while T20 World Cup and IPL use 20 overs.
+- `Engine.simulate` can receive a request-scoped profile catalog without mutating the shared bundle. Existing profile
+  endpoints and simulations keep their previous behavior and engine version.
+
 ## 0.5.0 (2026-10-26)
 
 Speed and security.
