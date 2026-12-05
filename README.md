@@ -1,5 +1,7 @@
 <div align="center">
 
+![Out Engine project banner](assets/project-banner.svg)
+
 # OUT ENGINE
 
 ### A deterministic cricket simulation engine, built for speed and reproducibility
